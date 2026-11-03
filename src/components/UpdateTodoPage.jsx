@@ -88,7 +88,7 @@ const UpdateTodoPage = () => {
           validateOnBlur={false}
         >
           {
-            (props) => (
+            (formik) => (
 
               <Form>
                 <fieldset className="form-group">
@@ -104,11 +104,21 @@ const UpdateTodoPage = () => {
                     className="alert alert-warning"
                   />
                   <label>Description</label>
-                  <Field type="text" className="form-control" name="description" />
+                  <Field
+                    type="text"
+                    className="form-control"
+                    name="description"
+                    onChange={event => formik.setFieldValue("description", event.target.value, formik.submitCount > 0)}
+                  />
                 </fieldset>
                 <fieldset className="form-group">
                   <label>TargetDate</label>
-                  <Field type="date" className="form-control" name="targetDate" />
+                  <Field
+                    type="date"
+                    className="form-control"
+                    name="targetDate"
+                    onChange={event => formik.setFieldValue("targetDate", event.target.value, formik.submitCount > 0)}
+                  />
                 </fieldset>
                 <button className="btn btn-success m-5 py-2 px-4" type="submit">Save</button>
               </Form>

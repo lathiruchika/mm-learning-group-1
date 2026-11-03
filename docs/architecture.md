@@ -22,7 +22,8 @@ flowchart LR
     Router --> Page["UpdateTodoPage<br/>Existing"]
     Page --> Formik["Formik form and validation<br/>Existing"]
     Formik --> Feedback["Field-associated inline errors<br/>Proposed behavior within the form"]
-    Formik --> Api["TodoApi Axios client<br/>Existing"]
+    Formik -->|valid values| Page
+    Page --> Api["TodoApi Axios client<br/>Existing"]
     Api --> Backend["Spring Boot REST API<br/>Documented in README; source not in repository"]
 ```
 
@@ -32,7 +33,7 @@ flowchart LR
 |---|---|---|
 | React Router | Routes authenticated users to the Todo create/edit page. | Current |
 | `UpdateTodoPage` | Loads an existing Todo for editing and submits create/update values. | Current |
-| Formik form | Holds form values and runs description/date validation. | Current; validation feedback behavior to be refined |
+| Formik form | Holds form values, validates description/date, and revalidates fields after an invalid submit. | Current; revalidation-on-change behavior proposed |
 | Inline error presentation | Highlights invalid fields and associates each message with its field. | Proposed within the existing form |
 | `TodoApi` Axios client | Sends Todo retrieval, create, and update requests. | Current |
 | Spring Boot REST API | Receives Todo API requests. | Documented in README; implementation details **Not Found** |
@@ -47,7 +48,7 @@ flowchart LR
 | Spring Boot REST API | Existing per README | The frontend already integrates with it; backend validation rules are **Not Found** here. |
 
 ## 6. Data Flow
-For edit mode, the page retrieves the Todo through `TodoApi` and initializes the form. On submit, Formik validates the description and target date. Invalid values produce field-associated errors and stop submission; valid values continue through the existing create or update request.
+For edit mode, the page retrieves the Todo through `TodoApi` and initializes the form. On submit, Formik validates the description and target date. Invalid values produce field-associated errors and stop submission. After an invalid submission, changes revalidate the corresponding field; its error clears once valid, while errors for other invalid fields remain. Valid values are passed to the `UpdateTodoPage` submit handler, which continues through the existing create or update request.
 
 ```mermaid
 sequenceDiagram
@@ -90,7 +91,7 @@ sequenceDiagram
 | FR1 — Required description, minimum 8 characters | Formik validation in the Todo form |
 | FR2 — Required, valid target date | Formik validation in the Todo form |
 | FR3 — Highlight invalid fields and show inline errors | Proposed field-associated feedback in the Todo form |
-| FR4 — Clear each error when its field becomes valid | Form validation state and inline feedback |
+| FR4 — Clear each error when its field becomes valid | After an invalid submission, revalidate changed fields and clear only the corresponding error when valid |
 | FR5 — Submit valid values through create/update | Existing `UpdateTodoPage` and `TodoApi` flow |
 | AC2 — Email validation | Not applicable: no email field is present |
 | NFR1 — Associate errors with fields | Proposed accessible field/error association |
