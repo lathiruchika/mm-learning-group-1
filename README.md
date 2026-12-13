@@ -26,7 +26,7 @@ is not in this repository.
 
 ## Prerequisites
 
-- Node.js 20 or later
+- Node.js 22.12 or later within a supported LTS release (22.x or 24.x)
 - npm
 - Git
 - VS Code with GitHub Copilot

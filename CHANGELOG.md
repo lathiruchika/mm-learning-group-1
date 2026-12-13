@@ -22,3 +22,10 @@ All notable changes to this project are documented here. The format follows
 ### Changed
 - Story documents moved to `docs/<STORY-ID>/`; the Jira MCP server
   configuration is committed and pinned to `mcp-atlassian==0.24.10`.
+- EPMCDMETST-70633: improved Todo create/edit form validation with accessible
+  inline errors, edit-load gating and retry, generic API failure feedback, and
+  retained form values after failed save attempts.
+- SDLC CLI draft status setting restores a missing status line for recognized
+  story documents.
+- EPMCDMETST-70633: updated dependencies and CI Node version to address
+  high and critical audit findings; retained five moderate findings for review.

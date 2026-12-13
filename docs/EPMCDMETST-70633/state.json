@@ -6,28 +6,28 @@
   "steps": {
     "requirements": {
       "status": "approved",
-      "approvedBy": "Not Found (approved before state tracking)",
-      "approvedAt": "2026-12-13T09:30:19.752Z",
-      "docHash": "31f1ee4bb2c5a458",
+      "approvedBy": "Ruchika Lathi",
+      "approvedAt": "2026-12-13T16:55:22.503Z",
+      "docHash": "47078aa2041371da",
       "inputHashes": {}
     },
     "architecture": {
       "status": "approved",
-      "approvedBy": "Not Found (approved before state tracking)",
-      "approvedAt": "2026-12-13T09:30:20.338Z",
-      "docHash": "324404f27a632886",
+      "approvedBy": "Ruchika Lathi",
+      "approvedAt": "2026-12-13T17:03:13.649Z",
+      "docHash": "a11e878ad423fec9",
       "inputHashes": {
-        "requirements": "31f1ee4bb2c5a458"
+        "requirements": "47078aa2041371da"
       }
     },
     "design-review": {
       "status": "approved",
       "approvedBy": "Ruchika Lathi",
-      "approvedAt": "2026-12-13T09:44:24.214Z",
-      "docHash": "628f1e01ca87e81f",
+      "approvedAt": "2026-12-13T17:12:47.024Z",
+      "docHash": "c3648c1ae2e89470",
       "inputHashes": {
-        "requirements": "31f1ee4bb2c5a458",
-        "architecture": "324404f27a632886"
+        "requirements": "47078aa2041371da",
+        "architecture": "a11e878ad423fec9"
       },
       "notes": [
         {
@@ -39,12 +39,12 @@
     "impl-plan": {
       "status": "approved",
       "approvedBy": "Ruchika Lathi",
-      "approvedAt": "2026-12-13T09:44:24.881Z",
-      "docHash": "9ab747875d6c91ca",
+      "approvedAt": "2026-12-13T17:21:48.788Z",
+      "docHash": "14a3816bc904130e",
       "inputHashes": {
-        "requirements": "31f1ee4bb2c5a458",
-        "architecture": "324404f27a632886",
-        "design-review": "628f1e01ca87e81f"
+        "requirements": "47078aa2041371da",
+        "architecture": "a11e878ad423fec9",
+        "design-review": "c3648c1ae2e89470"
       },
       "notes": [
         {
@@ -63,49 +63,102 @@
         {
           "at": "2026-12-13T09:37:33.446Z",
           "text": "npm run lint fails with 2 errors and 3 warnings that predate the SDLC framework (src/components: TodoApp.jsx, AuthProvider.jsx prop-types; ListTodos.jsx, UpdateTodoPage.jsx hooks deps). CI quality job fails until they are fixed."
+        },
+        {
+          "at": "2026-12-13T16:40:27.876Z",
+          "text": "IP-05 remains blocked: no reachable Spring Boot API at http://localhost:8080 is provided or configured; real create/edit backend verification is not executed."
+        },
+        {
+          "at": "2026-12-13T16:40:29.210Z",
+          "text": "IP-02 verified: the current form renders per-field inline errors with invalid styling, aria-invalid, and field-specific aria-describedby associations; Vitest association and correction coverage passed 7/7 tests."
+        },
+        {
+          "at": "2026-12-13T16:40:30.030Z",
+          "text": "IP-01 verified: npm test passed 7/7 Vitest tests; required and invalid values block create/edit submit, 8-character minimum and date validation remain enforced, independent post-submit revalidation is covered, and valid create/edit handler arguments are verified."
+        },
+        {
+          "at": "2026-12-13T16:40:30.814Z",
+          "text": "IP-04 verified with Playwright route mocks: valid create and edit flows passed with POST and PUT writes and mock-backed list refresh; 3 tests passed in 3.6 seconds. Real backend persistence was not tested."
+        },
+        {
+          "at": "2026-12-13T16:40:31.722Z",
+          "text": "IP-03 verified by mocked E2E: npm run test:e2e passed 3/3 Playwright tests; lint passed, npm test passed 7/7, and npm run build succeeded. No real backend was used."
+        },
+        {
+          "at": "2026-12-13T17:27:29.521Z",
+          "text": "IP-06 through IP-10 implemented; npm test 25/25, lint/build passed, mocked E2E 3/3 passed; IP-05 real backend remains blocked; no real backend integration claimed."
+        },
+        {
+          "at": "2026-12-13T18:19:24.147Z",
+          "text": "CI dependency remediation: npm audit --audit-level=high passes with 5 moderate findings; lint, 25 unit tests, build, 3 mocked E2E tests, and 15 SDLC tests pass locally on Node 24; CI Node 22 remains unverified."
         }
       ],
       "approvedBy": "Ruchika Lathi",
-      "approvedAt": "2026-12-13T09:44:41.931Z",
-      "docHash": "abb32bc66531d8f6",
+      "approvedAt": "2026-12-13T18:20:00.857Z",
+      "docHash": "6bc0ce4fab10d9c2",
       "inputHashes": {
-        "impl-plan": "9ab747875d6c91ca"
+        "impl-plan": "14a3816bc904130e"
       },
-      "codeHash": "d224bf1c1059fe14"
+      "codeHash": "f4c04502e58eacc2"
     },
     "review": {
       "status": "approved",
       "approvedBy": "Ruchika Lathi",
-      "approvedAt": "2026-12-13T09:44:42.614Z",
-      "docHash": "4df53e7e860b66c5",
+      "approvedAt": "2026-12-13T18:21:13.440Z",
+      "docHash": "f478b204c4e1f67d",
       "inputHashes": {
-        "requirements": "31f1ee4bb2c5a458",
-        "implementation": "abb32bc66531d8f6"
+        "requirements": "47078aa2041371da",
+        "implementation": "6bc0ce4fab10d9c2"
       },
-      "codeHash": "d224bf1c1059fe14"
+      "codeHash": "f4c04502e58eacc2",
+      "notes": [
+        {
+          "at": "2026-12-13T16:46:22.245Z",
+          "text": "npm audit completed with exit code 1: 33 vulnerabilities; remediation not performed in review."
+        },
+        {
+          "at": "2026-12-13T17:33:53.569Z",
+          "text": "Ruchika Lathi approved proceeding toward PR with unresolved baseline credential/dependency findings and IP-05 real-backend validation documented as Known Limitations; do not claim these are fixed or verified."
+        }
+      ]
     },
     "verification": {
       "status": "approved",
       "approvedBy": "Ruchika Lathi",
-      "approvedAt": "2026-12-13T09:44:43.370Z",
-      "docHash": "ec01ec50e87c2dc1",
+      "approvedAt": "2026-12-13T18:22:08.789Z",
+      "docHash": "e0fa542d584d76df",
       "inputHashes": {
-        "requirements": "31f1ee4bb2c5a458",
-        "architecture": "324404f27a632886",
-        "design-review": "628f1e01ca87e81f",
-        "impl-plan": "9ab747875d6c91ca",
-        "implementation": "abb32bc66531d8f6",
-        "review": "4df53e7e860b66c5"
+        "requirements": "47078aa2041371da",
+        "architecture": "a11e878ad423fec9",
+        "design-review": "c3648c1ae2e89470",
+        "impl-plan": "14a3816bc904130e",
+        "implementation": "6bc0ce4fab10d9c2",
+        "review": "f478b204c4e1f67d"
       },
-      "codeHash": "d224bf1c1059fe14"
+      "codeHash": "f4c04502e58eacc2",
+      "notes": [
+        {
+          "at": "2026-12-13T17:47:26.935Z",
+          "text": "Ruchika Lathi accepted the submit-time non-string guard discrepancy as a PR Known Limitation; retain verification as Partially Verified and do not claim this behavior passed."
+        }
+      ]
     },
     "pr": {
-      "status": "not_started"
+      "status": "approved",
+      "approvedBy": "Ruchika Lathi",
+      "approvedAt": "2026-12-13T18:23:51.923Z",
+      "docHash": "c8ef732e17f854c6",
+      "inputHashes": {
+        "review": "f478b204c4e1f67d",
+        "verification": "e0fa542d584d76df"
+      },
+      "codeHash": "f4c04502e58eacc2"
     }
   },
   "pr": {
-    "url": null,
-    "branch": null
+    "url": "https://github.com/lathiruchika/mm-learning-group-1/pull/15",
+    "branch": "feature/EPMCDMETST-70633-basic-form-validation",
+    "recordedAt": "2026-12-13T18:00:08.665Z"
   },
   "history": [
     {
@@ -218,6 +271,389 @@
       "action": "approved",
       "by": "Ruchika Lathi",
       "note": "Approved as partially verified: frontend, lint, unit, build, framework and mocked E2E pass; real backend blocked."
+    },
+    {
+      "at": "2026-12-13T16:19:30.924Z",
+      "step": "implementation",
+      "action": "reopened",
+      "by": "Ruchika Lathi"
+    },
+    {
+      "at": "2026-12-13T16:23:29.293Z",
+      "step": "implementation",
+      "action": "status:in_progress",
+      "by": "Not Found"
+    },
+    {
+      "at": "2026-12-13T16:33:42.911Z",
+      "step": "implementation",
+      "action": "status:in_progress",
+      "by": "Not Found"
+    },
+    {
+      "at": "2026-12-13T16:39:10.165Z",
+      "step": "implementation",
+      "action": "status:in_progress",
+      "by": "Not Found"
+    },
+    {
+      "at": "2026-12-13T16:40:27.877Z",
+      "step": "implementation",
+      "action": "note",
+      "by": "Not Found",
+      "note": "IP-05 remains blocked: no reachable Spring Boot API at http://localhost:8080 is provided or configured; real create/edit backend verification is not executed."
+    },
+    {
+      "at": "2026-12-13T16:40:29.211Z",
+      "step": "implementation",
+      "action": "note",
+      "by": "Not Found",
+      "note": "IP-02 verified: the current form renders per-field inline errors with invalid styling, aria-invalid, and field-specific aria-describedby associations; Vitest association and correction coverage passed 7/7 tests."
+    },
+    {
+      "at": "2026-12-13T16:40:30.031Z",
+      "step": "implementation",
+      "action": "note",
+      "by": "Not Found",
+      "note": "IP-01 verified: npm test passed 7/7 Vitest tests; required and invalid values block create/edit submit, 8-character minimum and date validation remain enforced, independent post-submit revalidation is covered, and valid create/edit handler arguments are verified."
+    },
+    {
+      "at": "2026-12-13T16:40:30.815Z",
+      "step": "implementation",
+      "action": "note",
+      "by": "Not Found",
+      "note": "IP-04 verified with Playwright route mocks: valid create and edit flows passed with POST and PUT writes and mock-backed list refresh; 3 tests passed in 3.6 seconds. Real backend persistence was not tested."
+    },
+    {
+      "at": "2026-12-13T16:40:31.723Z",
+      "step": "implementation",
+      "action": "note",
+      "by": "Not Found",
+      "note": "IP-03 verified by mocked E2E: npm run test:e2e passed 3/3 Playwright tests; lint passed, npm test passed 7/7, and npm run build succeeded. No real backend was used."
+    },
+    {
+      "at": "2026-12-13T16:42:31.460Z",
+      "step": "implementation",
+      "action": "approved",
+      "by": "Ruchika Lathi"
+    },
+    {
+      "at": "2026-12-13T16:43:42.403Z",
+      "step": "review",
+      "action": "status:in_progress",
+      "by": "Not Found"
+    },
+    {
+      "at": "2026-12-13T16:46:22.246Z",
+      "step": "review",
+      "action": "status:failed",
+      "by": "Not Found",
+      "note": "npm audit completed with exit code 1: 33 vulnerabilities; remediation not performed in review."
+    },
+    {
+      "at": "2026-12-13T16:47:01.242Z",
+      "step": "review",
+      "action": "status:draft",
+      "by": "Not Found"
+    },
+    {
+      "at": "2026-12-13T16:50:31.050Z",
+      "step": "requirements",
+      "action": "reopened",
+      "by": "Ruchika Lathi"
+    },
+    {
+      "at": "2026-12-13T16:55:22.505Z",
+      "step": "requirements",
+      "action": "approved",
+      "by": "Ruchika Lathi"
+    },
+    {
+      "at": "2026-12-13T16:56:20.769Z",
+      "step": "architecture",
+      "action": "reopened",
+      "by": "Ruchika Lathi"
+    },
+    {
+      "at": "2026-12-13T16:58:38.012Z",
+      "step": "architecture",
+      "action": "status:in_progress",
+      "by": "Not Found"
+    },
+    {
+      "at": "2026-12-13T16:59:54.967Z",
+      "step": "architecture",
+      "action": "status:draft",
+      "by": "Not Found"
+    },
+    {
+      "at": "2026-12-13T17:03:13.650Z",
+      "step": "architecture",
+      "action": "approved",
+      "by": "Ruchika Lathi"
+    },
+    {
+      "at": "2026-12-13T17:03:30.490Z",
+      "step": "design-review",
+      "action": "reopened",
+      "by": "Ruchika Lathi"
+    },
+    {
+      "at": "2026-12-13T17:04:09.295Z",
+      "step": "design-review",
+      "action": "status:in_progress",
+      "by": "Not Found"
+    },
+    {
+      "at": "2026-12-13T17:06:16.458Z",
+      "step": "design-review",
+      "action": "status:draft",
+      "by": "Not Found"
+    },
+    {
+      "at": "2026-12-13T17:12:47.025Z",
+      "step": "design-review",
+      "action": "approved",
+      "by": "Ruchika Lathi"
+    },
+    {
+      "at": "2026-12-13T17:12:47.436Z",
+      "step": "impl-plan",
+      "action": "reopened",
+      "by": "Ruchika Lathi"
+    },
+    {
+      "at": "2026-12-13T17:13:03.943Z",
+      "step": "impl-plan",
+      "action": "status:in_progress",
+      "by": "Not Found"
+    },
+    {
+      "at": "2026-12-13T17:20:17.947Z",
+      "step": "impl-plan",
+      "action": "status:draft",
+      "by": "Not Found"
+    },
+    {
+      "at": "2026-12-13T17:21:48.790Z",
+      "step": "impl-plan",
+      "action": "approved",
+      "by": "Ruchika Lathi"
+    },
+    {
+      "at": "2026-12-13T17:22:31.731Z",
+      "step": "implementation",
+      "action": "reopened",
+      "by": "Ruchika Lathi"
+    },
+    {
+      "at": "2026-12-13T17:22:51.507Z",
+      "step": "implementation",
+      "action": "status:in_progress",
+      "by": "Not Found"
+    },
+    {
+      "at": "2026-12-13T17:27:29.522Z",
+      "step": "implementation",
+      "action": "note",
+      "by": "Not Found",
+      "note": "IP-06 through IP-10 implemented; npm test 25/25, lint/build passed, mocked E2E 3/3 passed; IP-05 real backend remains blocked; no real backend integration claimed."
+    },
+    {
+      "at": "2026-12-13T17:27:29.931Z",
+      "step": "implementation",
+      "action": "status:draft",
+      "by": "Not Found"
+    },
+    {
+      "at": "2026-12-13T17:29:43.226Z",
+      "step": "implementation",
+      "action": "approved",
+      "by": "Ruchika Lathi"
+    },
+    {
+      "at": "2026-12-13T17:30:04.252Z",
+      "step": "review",
+      "action": "status:in_progress",
+      "by": "Not Found"
+    },
+    {
+      "at": "2026-12-13T17:32:34.896Z",
+      "step": "review",
+      "action": "status:draft",
+      "by": "Not Found"
+    },
+    {
+      "at": "2026-12-13T17:33:53.570Z",
+      "step": "review",
+      "action": "note",
+      "by": "Not Found",
+      "note": "Ruchika Lathi approved proceeding toward PR with unresolved baseline credential/dependency findings and IP-05 real-backend validation documented as Known Limitations; do not claim these are fixed or verified."
+    },
+    {
+      "at": "2026-12-13T17:33:53.977Z",
+      "step": "review",
+      "action": "approved",
+      "by": "Ruchika Lathi"
+    },
+    {
+      "at": "2026-12-13T17:34:03.820Z",
+      "step": "verification",
+      "action": "reopened",
+      "by": "Ruchika Lathi"
+    },
+    {
+      "at": "2026-12-13T17:34:29.380Z",
+      "step": "verification",
+      "action": "status:in_progress",
+      "by": "Not Found"
+    },
+    {
+      "at": "2026-12-13T17:36:23.637Z",
+      "step": "verification",
+      "action": "status:draft",
+      "by": "Not Found"
+    },
+    {
+      "at": "2026-12-13T17:47:26.936Z",
+      "step": "verification",
+      "action": "note",
+      "by": "Not Found",
+      "note": "Ruchika Lathi accepted the submit-time non-string guard discrepancy as a PR Known Limitation; retain verification as Partially Verified and do not claim this behavior passed."
+    },
+    {
+      "at": "2026-12-13T17:48:02.740Z",
+      "step": "verification",
+      "action": "approved",
+      "by": "Ruchika Lathi"
+    },
+    {
+      "at": "2026-12-13T17:48:57.766Z",
+      "step": "pr",
+      "action": "status:draft",
+      "by": "Not Found"
+    },
+    {
+      "at": "2026-12-13T17:55:40.314Z",
+      "step": "pr",
+      "action": "status:draft",
+      "by": "Not Found"
+    },
+    {
+      "at": "2026-12-13T17:57:32.500Z",
+      "step": "pr",
+      "action": "approved",
+      "by": "Ruchika Lathi"
+    },
+    {
+      "at": "2026-12-13T18:00:08.666Z",
+      "step": "pr",
+      "action": "pr-recorded",
+      "by": "Not Found",
+      "note": "https://github.com/lathiruchika/mm-learning-group-1/pull/15"
+    },
+    {
+      "at": "2026-12-13T18:13:58.512Z",
+      "step": "implementation",
+      "action": "reopened",
+      "by": "Ruchika Lathi"
+    },
+    {
+      "at": "2026-12-13T18:14:07.570Z",
+      "step": "implementation",
+      "action": "status:in_progress",
+      "by": "Not Found"
+    },
+    {
+      "at": "2026-12-13T18:19:24.148Z",
+      "step": "implementation",
+      "action": "note",
+      "by": "Not Found",
+      "note": "CI dependency remediation: npm audit --audit-level=high passes with 5 moderate findings; lint, 25 unit tests, build, 3 mocked E2E tests, and 15 SDLC tests pass locally on Node 24; CI Node 22 remains unverified."
+    },
+    {
+      "at": "2026-12-13T18:19:24.563Z",
+      "step": "implementation",
+      "action": "status:draft",
+      "by": "Not Found"
+    },
+    {
+      "at": "2026-12-13T18:20:00.863Z",
+      "step": "implementation",
+      "action": "approved",
+      "by": "Ruchika Lathi"
+    },
+    {
+      "at": "2026-12-13T18:20:11.067Z",
+      "step": "review",
+      "action": "reopened",
+      "by": "Ruchika Lathi"
+    },
+    {
+      "at": "2026-12-13T18:20:11.516Z",
+      "step": "review",
+      "action": "status:in_progress",
+      "by": "Not Found"
+    },
+    {
+      "at": "2026-12-13T18:20:59.432Z",
+      "step": "review",
+      "action": "status:draft",
+      "by": "Not Found"
+    },
+    {
+      "at": "2026-12-13T18:21:13.446Z",
+      "step": "review",
+      "action": "approved",
+      "by": "Ruchika Lathi"
+    },
+    {
+      "at": "2026-12-13T18:21:21.205Z",
+      "step": "verification",
+      "action": "reopened",
+      "by": "Ruchika Lathi"
+    },
+    {
+      "at": "2026-12-13T18:21:21.652Z",
+      "step": "verification",
+      "action": "status:in_progress",
+      "by": "Not Found"
+    },
+    {
+      "at": "2026-12-13T18:21:52.406Z",
+      "step": "verification",
+      "action": "status:draft",
+      "by": "Not Found"
+    },
+    {
+      "at": "2026-12-13T18:22:08.795Z",
+      "step": "verification",
+      "action": "approved",
+      "by": "Ruchika Lathi"
+    },
+    {
+      "at": "2026-12-13T18:22:26.187Z",
+      "step": "pr",
+      "action": "reopened",
+      "by": "Ruchika Lathi"
+    },
+    {
+      "at": "2026-12-13T18:22:26.588Z",
+      "step": "pr",
+      "action": "status:in_progress",
+      "by": "Not Found"
+    },
+    {
+      "at": "2026-12-13T18:23:31.832Z",
+      "step": "pr",
+      "action": "status:draft",
+      "by": "Not Found"
+    },
+    {
+      "at": "2026-12-13T18:23:51.930Z",
+      "step": "pr",
+      "action": "approved",
+      "by": "Ruchika Lathi"
     }
   ]
 }
