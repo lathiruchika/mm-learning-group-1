@@ -37,5 +37,5 @@ The design review is approved and the identified architecture gaps are addressed
 
 ## 7. Open Risks and **Not Found** Items
 - Backend validation rules and error responses: **Not Found**.
-- Automated test framework or test command: **Not Found** in the inspected repository configuration.
+- Automated test tooling: Vitest (`npm test`) and Playwright (`npm run test:e2e`) are configured in `package.json` and verified in this story.
 - Reviewer identity: **Not Found**.

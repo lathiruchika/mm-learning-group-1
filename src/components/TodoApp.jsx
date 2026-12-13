@@ -7,12 +7,14 @@ import Footer from "./Footer";
 import LogOut from "./LogOut";
 import UpdateTodoPage from "./UpdateTodoPage";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
-import AuthProvider, { useAuth } from "./security/AuthProvider";
+import AuthProvider from "./security/AuthProvider";
+import { useAuth } from "./security/AuthContext";
 
 
 const TodoApp = () => {
 
 
+  // eslint-disable-next-line react/prop-types
   const AuthenticatedRoute = ({ children }) => {
 
     const authContext = useAuth();

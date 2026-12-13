@@ -1,0 +1,5 @@
+# Changes to the SDLC framework, story approvals, and CI need owner review.
+*                         @lathiruchika
+/.github/                 @lathiruchika
+/scripts/sdlc/            @lathiruchika
+/docs/**/state.json       @lathiruchika

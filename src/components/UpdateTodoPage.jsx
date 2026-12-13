@@ -1,7 +1,7 @@
 import { useNavigate, useParams } from "react-router-dom";
-import { useAuth } from "./security/AuthProvider";
+import { useAuth } from "./security/AuthContext";
 import { createTodoApi, retrieveOneTodoApi, updateTodoApi } from "./api/TodoApi";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { ErrorMessage, Field, Form, Formik } from "formik";
 import moment from "moment";
 
@@ -14,13 +14,7 @@ const UpdateTodoPage = () => {
   const [targetDate, setTargetDate] = useState("");
   const navigate = useNavigate();
 
-  useEffect(
-    () => retrieveOneTodoForUpdate(),
-    [id]
-  )
-
-  function retrieveOneTodoForUpdate() {
-
+  const retrieveOneTodoForUpdate = useCallback(() => {
     if (id != -1) {
       retrieveOneTodoApi(username, id)
         .then(response => {
@@ -29,8 +23,11 @@ const UpdateTodoPage = () => {
         })
         .catch(error => console.log(error))
     }
+  }, [id, username])
 
-  }
+  useEffect(() => {
+    retrieveOneTodoForUpdate()
+  }, [retrieveOneTodoForUpdate])
 
   function onSubmit(value) {
 

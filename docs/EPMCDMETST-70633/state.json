@@ -1,0 +1,223 @@
+{
+  "storyId": "EPMCDMETST-70633",
+  "title": "Add basic form validation and inline error messages",
+  "link": "https://jiraeu.epam.com/browse/EPMCDMETST-70633",
+  "createdAt": "2026-12-13T09:30:19.048Z",
+  "steps": {
+    "requirements": {
+      "status": "approved",
+      "approvedBy": "Not Found (approved before state tracking)",
+      "approvedAt": "2026-12-13T09:30:19.752Z",
+      "docHash": "31f1ee4bb2c5a458",
+      "inputHashes": {}
+    },
+    "architecture": {
+      "status": "approved",
+      "approvedBy": "Not Found (approved before state tracking)",
+      "approvedAt": "2026-12-13T09:30:20.338Z",
+      "docHash": "324404f27a632886",
+      "inputHashes": {
+        "requirements": "31f1ee4bb2c5a458"
+      }
+    },
+    "design-review": {
+      "status": "approved",
+      "approvedBy": "Ruchika Lathi",
+      "approvedAt": "2026-12-13T09:44:24.214Z",
+      "docHash": "628f1e01ca87e81f",
+      "inputHashes": {
+        "requirements": "31f1ee4bb2c5a458",
+        "architecture": "324404f27a632886"
+      },
+      "notes": [
+        {
+          "at": "2026-12-13T09:31:12.183Z",
+          "text": "Drift: line 40 says the automated test framework is Not Found; Vitest and Playwright now exist (commit 166c95e)."
+        }
+      ]
+    },
+    "impl-plan": {
+      "status": "approved",
+      "approvedBy": "Ruchika Lathi",
+      "approvedAt": "2026-12-13T09:44:24.881Z",
+      "docHash": "9ab747875d6c91ca",
+      "inputHashes": {
+        "requirements": "31f1ee4bb2c5a458",
+        "architecture": "324404f27a632886",
+        "design-review": "628f1e01ca87e81f"
+      },
+      "notes": [
+        {
+          "at": "2026-12-13T09:31:11.581Z",
+          "text": "Drift: lines 19, 41, 71, 75 say test tooling is Not Found, but Vitest (npm test) and Playwright (npm run test:e2e) were added in commit 166c95e. Reopen via the documentation-sync skill to update the validation plan."
+        }
+      ]
+    },
+    "implementation": {
+      "status": "approved",
+      "notes": [
+        {
+          "at": "2026-12-13T09:30:22.105Z",
+          "text": "Observed in src/components/UpdateTodoPage.jsx: post-submit per-field revalidation (IP-01) exists; inline accessible errors (IP-02) are not yet implemented. No implementation log was kept before migration."
+        },
+        {
+          "at": "2026-12-13T09:37:33.446Z",
+          "text": "npm run lint fails with 2 errors and 3 warnings that predate the SDLC framework (src/components: TodoApp.jsx, AuthProvider.jsx prop-types; ListTodos.jsx, UpdateTodoPage.jsx hooks deps). CI quality job fails until they are fixed."
+        }
+      ],
+      "approvedBy": "Ruchika Lathi",
+      "approvedAt": "2026-12-13T09:44:41.931Z",
+      "docHash": "abb32bc66531d8f6",
+      "inputHashes": {
+        "impl-plan": "9ab747875d6c91ca"
+      },
+      "codeHash": "d224bf1c1059fe14"
+    },
+    "review": {
+      "status": "approved",
+      "approvedBy": "Ruchika Lathi",
+      "approvedAt": "2026-12-13T09:44:42.614Z",
+      "docHash": "4df53e7e860b66c5",
+      "inputHashes": {
+        "requirements": "31f1ee4bb2c5a458",
+        "implementation": "abb32bc66531d8f6"
+      },
+      "codeHash": "d224bf1c1059fe14"
+    },
+    "verification": {
+      "status": "approved",
+      "approvedBy": "Ruchika Lathi",
+      "approvedAt": "2026-12-13T09:44:43.370Z",
+      "docHash": "ec01ec50e87c2dc1",
+      "inputHashes": {
+        "requirements": "31f1ee4bb2c5a458",
+        "architecture": "324404f27a632886",
+        "design-review": "628f1e01ca87e81f",
+        "impl-plan": "9ab747875d6c91ca",
+        "implementation": "abb32bc66531d8f6",
+        "review": "4df53e7e860b66c5"
+      },
+      "codeHash": "d224bf1c1059fe14"
+    },
+    "pr": {
+      "status": "not_started"
+    }
+  },
+  "pr": {
+    "url": null,
+    "branch": null
+  },
+  "history": [
+    {
+      "at": "2026-12-13T09:30:19.049Z",
+      "step": null,
+      "action": "created",
+      "by": "Not Found"
+    },
+    {
+      "at": "2026-12-13T09:30:19.753Z",
+      "step": "requirements",
+      "action": "approved",
+      "by": "Not Found (approved before state tracking)",
+      "note": "Migrated: document was already marked Approved"
+    },
+    {
+      "at": "2026-12-13T09:30:20.340Z",
+      "step": "architecture",
+      "action": "approved",
+      "by": "Not Found (approved before state tracking)",
+      "note": "Migrated: document was already marked Approved"
+    },
+    {
+      "at": "2026-12-13T09:30:20.943Z",
+      "step": "design-review",
+      "action": "approved",
+      "by": "Not Found (approved before state tracking)",
+      "note": "Migrated: document was already marked Approved"
+    },
+    {
+      "at": "2026-12-13T09:30:21.538Z",
+      "step": "impl-plan",
+      "action": "approved",
+      "by": "Not Found (approved before state tracking)",
+      "note": "Migrated: document was already marked Approved"
+    },
+    {
+      "at": "2026-12-13T09:30:22.106Z",
+      "step": "implementation",
+      "action": "status:in_progress",
+      "by": "SDLC migration",
+      "note": "Observed in src/components/UpdateTodoPage.jsx: post-submit per-field revalidation (IP-01) exists; inline accessible errors (IP-02) are not yet implemented. No implementation log was kept before migration."
+    },
+    {
+      "at": "2026-12-13T09:31:11.582Z",
+      "step": "impl-plan",
+      "action": "note",
+      "by": "Not Found",
+      "note": "Drift: lines 19, 41, 71, 75 say test tooling is Not Found, but Vitest (npm test) and Playwright (npm run test:e2e) were added in commit 166c95e. Reopen via the documentation-sync skill to update the validation plan."
+    },
+    {
+      "at": "2026-12-13T09:31:12.184Z",
+      "step": "design-review",
+      "action": "note",
+      "by": "Not Found",
+      "note": "Drift: line 40 says the automated test framework is Not Found; Vitest and Playwright now exist (commit 166c95e)."
+    },
+    {
+      "at": "2026-12-13T09:37:33.447Z",
+      "step": "implementation",
+      "action": "note",
+      "by": "Not Found",
+      "note": "npm run lint fails with 2 errors and 3 warnings that predate the SDLC framework (src/components: TodoApp.jsx, AuthProvider.jsx prop-types; ListTodos.jsx, UpdateTodoPage.jsx hooks deps). CI quality job fails until they are fixed."
+    },
+    {
+      "at": "2026-12-13T09:44:08.074Z",
+      "step": "design-review",
+      "action": "reopened",
+      "by": "Ruchika Lathi",
+      "note": "Update test-tooling drift: Vitest and Playwright now exist in package.json."
+    },
+    {
+      "at": "2026-12-13T09:44:08.765Z",
+      "step": "impl-plan",
+      "action": "reopened",
+      "by": "Ruchika Lathi",
+      "note": "Update test-tooling drift: npm test and npm run test:e2e now exist."
+    },
+    {
+      "at": "2026-12-13T09:44:24.216Z",
+      "step": "design-review",
+      "action": "approved",
+      "by": "Ruchika Lathi",
+      "note": "Approved after resolving test-tooling documentation drift."
+    },
+    {
+      "at": "2026-12-13T09:44:24.885Z",
+      "step": "impl-plan",
+      "action": "approved",
+      "by": "Ruchika Lathi",
+      "note": "Approved after resolving test-tooling documentation drift."
+    },
+    {
+      "at": "2026-12-13T09:44:41.937Z",
+      "step": "implementation",
+      "action": "approved",
+      "by": "Ruchika Lathi",
+      "note": "Lint, unit test, build, framework tests and mocked Playwright verification pass; real backend remains blocked."
+    },
+    {
+      "at": "2026-12-13T09:44:42.625Z",
+      "step": "review",
+      "action": "approved",
+      "by": "Ruchika Lathi",
+      "note": "Approved with dependency vulnerabilities and real-backend verification as known limitations."
+    },
+    {
+      "at": "2026-12-13T09:44:43.380Z",
+      "step": "verification",
+      "action": "approved",
+      "by": "Ruchika Lathi",
+      "note": "Approved as partially verified: frontend, lint, unit, build, framework and mocked E2E pass; real backend blocked."
+    }
+  ]
+}

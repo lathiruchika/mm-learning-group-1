@@ -1,7 +1,7 @@
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { retrieveTodosForAllUsers, deleteTodoApi } from "./api/TodoApi";
-import { useAuth } from "./security/AuthProvider";
+import { useAuth } from "./security/AuthContext";
 import { useNavigate } from "react-router-dom";
 
 
@@ -19,19 +19,19 @@ const ListTodos = () => {
     const navigate = useNavigate();
 
 
-    function refreshTodos() {
+    const refreshTodos = useCallback(() => {
         retrieveTodosForAllUsers(username)
             .then((response) => {
                 console.log(response)
                 setTodos(response.data)
             })
             .catch((error) => console.log(error))
-    }
+    }, [username])
 
 
-    useEffect(
-        () => refreshTodos(), []
-    )
+    useEffect(() => {
+        refreshTodos()
+    }, [refreshTodos])
 
     const deleteTodo = (id) => {
         console.log("clicked" + id);

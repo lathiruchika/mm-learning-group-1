@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useAuth } from "./security/AuthProvider";
+import { useAuth } from "./security/AuthContext";
 
 
 const Login = () => {

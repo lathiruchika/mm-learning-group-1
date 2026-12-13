@@ -1,0 +1,69 @@
+name: SDLC quality gates
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sdlc-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  sdlc-framework:
+    name: SDLC framework and story documents
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Validate agents, prompts, skills, hooks, config, and story state
+        run: node scripts/sdlc/sdlc.mjs validate --strict
+      - name: Report documentation drift
+        run: node scripts/sdlc/sdlc.mjs drift
+      - name: Guard hook and CLI self-tests
+        run: npm run test:sdlc
+
+  quality:
+    name: Lint, unit tests, build, audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      - name: Dependency audit (fails on high or critical)
+        run: npm audit --audit-level=high
+
+  e2e:
+    name: Playwright E2E (mocked API)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+
+  secrets:
+    name: Secret scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -18,4 +18,11 @@ module.exports = {
       { allowConstantExport: true },
     ],
   },
+  overrides: [
+    {
+      files: ['scripts/**/*.mjs'],
+      env: { node: true, browser: false, es2022: true },
+      parserOptions: { ecmaVersion: 'latest' },
+    },
+  ],
 }

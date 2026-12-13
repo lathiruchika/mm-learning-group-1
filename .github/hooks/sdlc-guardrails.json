@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "hooks": {
+    "sessionStart": [
+      {
+        "type": "command",
+        "command": "node scripts/sdlc/hooks/session-context.mjs",
+        "timeoutSec": 15
+      }
+    ],
+    "preToolUse": [
+      {
+        "type": "command",
+        "command": "node scripts/sdlc/hooks/guard.mjs",
+        "timeoutSec": 15
+      }
+    ]
+  }
+}

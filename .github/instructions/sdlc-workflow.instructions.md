@@ -1,55 +1,96 @@
 ---
-description: "Shared conventions for the story-based agentic SDLC workflow: per-story docs folder, story ID resolution, document set, approval gates, and Not Found rules."
-applyTo: "docs/**"
+description: "Shared conventions for the story-based agentic SDLC workflow: story folders, state and approval gates via the sdlc CLI, error policy, knowledge base, and governance."
+applyTo: "**"
 ---
 
 # Story-Based SDLC Workflow
 
 Every SDLC agent in `.github/agents/` follows these conventions. Agent files
-contain only step-specific behavior; story-specific facts live in the story's
-own documents.
+contain only step-specific behavior. Project settings (commands, branch, story
+ID pattern, step order) live in `.github/sdlc.config.json`; story facts live in
+the story's own documents.
 
-## Story folder
+## Steps and documents
 
-All documents for a user story live in `docs/<STORY-ID>/`, where `<STORY-ID>`
-is the tracker key (e.g. `EPMCDMETST-70633`). Skeletons for new stories are in
-`docs/_template/`. Files outside story folders (e.g. `docs/capstone.md`) are
-not story documents.
+All documents for a story live in `docs/<STORY-ID>/`. Formats are defined only
+by `docs/_template/` — follow the template's headings exactly.
 
-| Step | Agent | Document | Status values |
+| Step | Agent | Document | Inputs that must be approved |
 |---|---|---|---|
-| 1 Requirements | GithubRequirements Analyst | `requirements.md` | Draft, Approved |
-| 2 Architecture | Github Architecture Analyst | `architecture.md` | Draft, Approved |
-| 3 Design review | Github Design Review Analyst | `design-review.md` | Draft, Approved |
-| 4 Planning | Github Implementation Planner | `impl-plan.md` | Draft, Approved |
-| 5 Implementation | Github Implementation Agent | none (reads `impl-plan.md`) | — |
-| 6 Review | Github Pre-PR Review Analyst | `review.md` | Draft, Final |
-| 7 Verify | Github Verification Agent | `verification.md` | Draft, Final |
-| 8 PR | Github PR Creation Agent | `pr-description.md` | Draft, Submitted |
+| 1 `requirements` | Github Requirements Analyst | `requirements.md` | — |
+| 2 `architecture` | Github Architecture Analyst | `architecture.md` | requirements |
+| 3 `design-review` | Github Design Review Analyst | `design-review.md` | requirements, architecture |
+| 4 `impl-plan` | Github Implementation Planner | `impl-plan.md` | requirements, architecture, design-review |
+| 5 `implementation` | Github Implementation Agent | `implementation-log.md` | impl-plan |
+| 6 `review` | Github Pre-PR Review Analyst | `review.md` | requirements, implementation |
+| 7 `verification` | Github Verification Agent | `verification.md` | steps 1–6 |
+| 8 `pr` | Github PR Creation Agent | `pr-description.md` | review, verification |
+
+The **SDLC Orchestrator** agent reports status and routes to the right step.
+
+## State and gates (`npm run -s sdlc -- <command>`)
+
+`docs/<STORY-ID>/state.json` is the source of truth for status and approvals.
+Never edit it directly (a hook blocks this); use the CLI:
+
+| When | Command |
+|---|---|
+| Resolve the story / see status | `status [ID]`, `next <ID>` |
+| Before doing any step work (gate) | `check <ID> <step>` — stop if it fails |
+| Start or save a draft | `set <ID> <step> in_progress` / `set <ID> <step> draft` |
+| User explicitly approves the document | `approve <ID> <step> --by "<user name>"` |
+| Change an approved document | get the user's agreement, then `reopen <ID> <step> --by "<name>"` |
+| Record a blocker or failure | `set <ID> <step> blocked\|failed --note "<reason>"` |
+| Record information | `note <ID> <step> <text>` |
+
+`approve` records document, input, and code hashes. If an approved document,
+one of its inputs, or (for steps 5–8) the code under `codePaths` changes
+later, the approval becomes **stale** and downstream gates fail until it is
+re-approved. `approve` also sets the document's `- **Status:**` line; never
+edit that line by hand. Status values: `not_started`, `in_progress`, `draft`,
+`approved`, `blocked`, `failed` (plus computed `stale`).
 
 ## Resolving the story
 
 1. Use the story ID from the user's request when given.
-2. Otherwise list folders under `docs/` (excluding `_template`). If exactly one
-   exists, propose it; if several exist, ask the user which one. Never guess
-   between stories.
-3. Confirm `docs/<STORY-ID>/` exists. Only Step 1 may create it, by copying
-   `docs/_template/`.
-4. Read and write only that story's folder. Never edit another story's
-   documents.
+2. Otherwise run `npm run -s sdlc -- status`. If exactly one story is not
+   complete, propose it; if several are, ask the user. Never guess.
+3. Only Step 1 creates a story, with `npm run -s sdlc -- new <ID> --title ...`.
+4. Read and write only that story's folder and the files your step owns.
+
+## Error policy
+
+| Category | Example | Action | State |
+|---|---|---|---|
+| Gate failed | input not approved or stale | Stop; tell the user which step to finish or re-approve | unchanged |
+| Input missing | story source unreadable, doc absent | Ask the user for it; never invent | `blocked` + note |
+| Tool unavailable | MCP server, `gh`, browser missing | Use the documented fallback or ask; do not install silently | `blocked` + note |
+| Check failed | lint, test, build, audit failure | Report exact command and output; fix only within approved scope | `failed` + note |
+| External dependency | real backend unreachable | Keep the dependent task blocked; never substitute a mock result | `blocked` + note |
+| Guard denial | hook denied a tool call | Do not work around it; explain and ask the user | unchanged |
+
+Always report the command run, the outcome, and the recovery step. After the
+cause is resolved, set the step back to `in_progress`.
+
+## Knowledge and memory
+
+- Read `docs/_knowledge/decisions.md` and `docs/_knowledge/lessons-learned.md`
+  at the start of Steps 1–4; reuse prior decisions instead of re-deciding.
+- The PR agent proposes new entries at the end of a story; append them only
+  after the user approves. Never record secrets or personal data.
 
 ## Rules for every step
 
-- Each step requires its predecessors' documents in the same story folder to
-  be marked `Approved`; if not, stop and ask the user to finish that step.
-- Story-specific facts (task IDs, blocked tasks, external services, test
-  commands) come from the story's documents, never from agent files.
-- Reference documents with repository-relative paths including the story
-  folder, e.g. `docs/EPMCDMETST-70633/requirements.md`.
 - Mark anything unknown or not applicable as `**Not Found**`; never invent it.
-- Show drafts to the user and wait for explicit approval before saving final
-  content, editing production code, committing, pushing, or opening a PR.
+- Show drafts to the user and wait for explicit approval before approving a
+  document, editing production code, committing, pushing, or opening a PR.
+- Record the approver's name with `--by`; if the user does not give one, ask.
+- Use commands from `.github/sdlc.config.json` (`commands`); do not hard-code
+  alternatives. Do not install packages or tools without approval.
 - Commit only when the user asks, staging only the story's approved files, with
-  message scope `<type>(<STORY-ID>): ...` and the trailer
-  `Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>`.
-- Never include secrets or sensitive values in any document.
+  message `<type>(<STORY-ID>): ...` and the trailer
+  `Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>`
+  (a hook rejects `git commit -m` without it).
+- Never include secrets or sensitive values in any file, command, or output.
+- Hooks in `.github/hooks/` and agent frontmatter enforce these rules; they are
+  a safety net, not a substitute for following them.

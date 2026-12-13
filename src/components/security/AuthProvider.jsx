@@ -1,11 +1,8 @@
-import { createContext, useContext, useState } from "react";
-
-//create context
-export const AuthContext = createContext();
-
-export const useAuth = () => useContext(AuthContext);
+import { useState } from "react";
+import { AuthContext } from "./AuthContext";
 
 //share the created context with other components
+// eslint-disable-next-line react/prop-types
 function AuthProvider({ children }) {
 
     //put some state in the context

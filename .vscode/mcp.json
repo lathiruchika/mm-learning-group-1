@@ -1,0 +1,21 @@
+{
+  "inputs": [
+    {
+      "id": "jira-pat",
+      "type": "promptString",
+      "description": "Jira Data Center Personal Access Token (from jiraeu.epam.com > Profile > Personal Access Tokens)",
+      "password": true
+    }
+  ],
+  "servers": {
+    "jira": {
+      "type": "stdio",
+      "command": "pipx",
+      "args": ["run", "--spec", "mcp-atlassian==0.24.10", "mcp-atlassian"],
+      "env": {
+        "JIRA_URL": "https://jiraeu.epam.com",
+        "JIRA_PERSONAL_TOKEN": "${input:jira-pat}"
+      }
+    }
+  }
+}

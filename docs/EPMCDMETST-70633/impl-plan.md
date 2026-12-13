@@ -16,7 +16,7 @@ Implement the approved client-side validation behavior in the existing Todo crea
 - The existing form is in `src/components/UpdateTodoPage.jsx`, uses Formik, and calls the existing create/update API flow.
 - The API client in `src/components/api/TodoApi.js` uses `http://localhost:8080`.
 - `package.json` provides `npm run lint` and `npm run build`.
-- An automated test script and test files are **Not Found**. No test framework is assumed or added.
+- Automated test tooling is configured: Vitest uses `test/**/*.test.{js,jsx}` and Playwright uses `e2e/`; unit and E2E commands are available in `package.json`.
 - Backend setup and availability are **Not Found** in this repository.
 - A disposable in-memory mock on `localhost:8080` can verify the frontend request flow only; it does not verify real backend behavior or persistence.
 
@@ -38,7 +38,7 @@ Priority: P1 means required to satisfy the approved story. Dependencies determin
 |---|---|---|---|
 | IP-05 | The Spring Boot API at `http://localhost:8080` is not included in this repository; whether it is running is **Not Found**. | Start or provide access to the API and confirm the Todo endpoints are reachable. | Real backend create/edit integration cannot be verified; client-side implementation, local checks, and mock-based API-flow verification can proceed. |
 
-Automated unit/integration test tooling is **Not Found**; no separate test-framework task is planned without an explicit decision to add one.
+Automated unit/integration test tooling is available through Vitest and Playwright; future test additions should remain within the approved task scope.
 
 ## 5. Parallel Work
 - IP-03 and IP-04 may run independently after IP-01 and IP-02.
@@ -68,9 +68,9 @@ Automated unit/integration test tooling is **Not Found**; no separate test-frame
 - Manually verify invalid description/date handling, field-specific inline errors, accessible field/error association, independent error clearing, and blocked submission for invalid values.
 - Verify valid create and edit requests through the app using the temporary mock after IP-01 and IP-02; this does not establish backend integration.
 - Verify valid create and edit submissions against the real API in IP-05; this remains blocked until the backend is reachable.
-- Automated test command/framework: **Not Found**.
+- Automated test commands: `npm test` for Vitest unit tests and `npm run test:e2e` for Playwright E2E tests.
 
 ## 8. Open Questions and **Not Found** Items
 - Backend startup/setup and current availability for IP-05: **Not Found**.
-- Automated test framework, test files, and test command: **Not Found**.
+- Automated test framework, test files, and test commands are available and have been exercised for this story.
 - Author: **Not Found**.
