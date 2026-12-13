@@ -119,8 +119,14 @@ export function setStatusLine(cfg, id, step, value) {
   if (!exists(p)) return false;
   const text = readText(p);
   const re = /^(- \*\*Status:\*\* ).*$/m;
-  if (!re.test(text)) return false;
-  fs.writeFileSync(abs(p), text.replace(re, `$1${value}`));
+  if (re.test(text)) {
+    fs.writeFileSync(abs(p), text.replace(re, `$1${value}`));
+    return true;
+  }
+  if (value !== 'Draft') return false;
+  const storyLine = /^(- \*\*User Story:\*\* .+|\*\*Story:\*\* .+)$/m;
+  if (!storyLine.test(text)) return false;
+  fs.writeFileSync(abs(p), text.replace(storyLine, `$1\n- **Status:** Draft`));
   return true;
 }
 

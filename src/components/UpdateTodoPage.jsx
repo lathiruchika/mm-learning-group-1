@@ -10,27 +10,47 @@ const UpdateTodoPage = () => {
   const authContext = useAuth();
   const username = authContext.username;
   const { id } = useParams();
-  const [description, setDescription] = useState("");
-  const [targetDate, setTargetDate] = useState("");
+  const isCreate = id == -1;
+  const [initialValues, setInitialValues] = useState({ description: "", targetDate: "" });
+  const [editLoadState, setEditLoadState] = useState(isCreate ? "ready" : "loading");
+  const [saveError, setSaveError] = useState("");
   const navigate = useNavigate();
 
   const retrieveOneTodoForUpdate = useCallback(() => {
-    if (id != -1) {
+    if (!isCreate) {
+      setEditLoadState("loading");
       retrieveOneTodoApi(username, id)
         .then(response => {
-          setDescription(response.data.description)
-          setTargetDate(response.data.targetDate)
+          const todo = response && response.data;
+          const hasValidTodo = todo
+            && typeof todo === "object"
+            && !Array.isArray(todo)
+            && typeof todo.description === "string"
+            && todo.description.length >= 8
+            && typeof todo.targetDate === "string"
+            && todo.targetDate !== ""
+            && moment(todo.targetDate).isValid();
+
+          if (!hasValidTodo) {
+            setEditLoadState("error");
+            return;
+          }
+
+          setInitialValues({
+            description: todo.description,
+            targetDate: todo.targetDate
+          });
+          setEditLoadState("ready");
         })
-        .catch(error => console.log(error))
+        .catch(() => setEditLoadState("error"));
     }
-  }, [id, username])
+  }, [id, isCreate, username])
 
   useEffect(() => {
     retrieveOneTodoForUpdate()
   }, [retrieveOneTodoForUpdate])
 
-  function onSubmit(value) {
-
+  async function onSubmit(value) {
     const todo = {
       id: id,
       username: username,
@@ -39,22 +59,19 @@ const UpdateTodoPage = () => {
       done: false
     }
 
-    if (id == -1) {
-      createTodoApi(username, todo)
-        .then(response => {
-          navigate('/list-todos')
-          console.log(response)
-        })
-        .catch(error => console.log(error))
+    setSaveError("");
+    try {
+      if (isCreate) {
+        await createTodoApi(username, todo);
+      } else {
+        await updateTodoApi(username, id, todo);
+      }
+      navigate('/list-todos');
+    } catch {
+      setSaveError(isCreate
+        ? "Unable to create todo. Please try again."
+        : "Unable to update todo. Please try again.");
     }
-    else {
-      updateTodoApi(username, id, todo)
-        .then(response => {
-          navigate('/list-todos')
-          console.log(response)
-        })
-    }
-
   }
 
   function validate(value) {
@@ -76,8 +93,20 @@ const UpdateTodoPage = () => {
         Enter your Todo Details:
       </h1>
       <div className="d-flex justify-content-center m-5">
+        {!isCreate && editLoadState === "loading" && (
+          <div role="status">Loading todo...</div>
+        )}
+        {!isCreate && editLoadState === "error" && (
+          <div>
+            <div role="alert">Unable to load todo. Please try again.</div>
+            <button type="button" className="btn btn-secondary" onClick={retrieveOneTodoForUpdate}>
+              Retry
+            </button>
+          </div>
+        )}
+        {(isCreate || editLoadState === "ready") && (
         <Formik
-          initialValues={{ description, targetDate }}
+          initialValues={initialValues}
           enableReinitialize={true}
           onSubmit={onSubmit}
           validate={validate}
@@ -88,33 +117,41 @@ const UpdateTodoPage = () => {
             (formik) => (
 
               <Form>
+                {saveError && <div role="alert">{saveError}</div>}
                 <fieldset className="form-group">
-                  <ErrorMessage
-                    name="description"
-                    component="div"
-                    className="alert alert-warning"
-
-                  />
-                  <ErrorMessage
-                    name="targetDate"
-                    component="div"
-                    className="alert alert-warning"
-                  />
-                  <label>Description</label>
+                  <label htmlFor="description">Description</label>
                   <Field
                     type="text"
-                    className="form-control"
+                    id="description"
+                    className={`form-control${formik.errors.description ? " is-invalid" : ""}`}
                     name="description"
+                    aria-invalid={Boolean(formik.errors.description)}
+                    aria-describedby={formik.errors.description ? "description-error" : undefined}
                     onChange={event => formik.setFieldValue("description", event.target.value, formik.submitCount > 0)}
+                  />
+                  <ErrorMessage
+                    name="description"
+                    component="div"
+                    id="description-error"
+                    className="invalid-feedback d-block"
                   />
                 </fieldset>
                 <fieldset className="form-group">
-                  <label>TargetDate</label>
+                  <label htmlFor="targetDate">TargetDate</label>
                   <Field
                     type="date"
-                    className="form-control"
+                    id="targetDate"
+                    className={`form-control${formik.errors.targetDate ? " is-invalid" : ""}`}
                     name="targetDate"
+                    aria-invalid={Boolean(formik.errors.targetDate)}
+                    aria-describedby={formik.errors.targetDate ? "targetDate-error" : undefined}
                     onChange={event => formik.setFieldValue("targetDate", event.target.value, formik.submitCount > 0)}
+                  />
+                  <ErrorMessage
+                    name="targetDate"
+                    component="div"
+                    id="targetDate-error"
+                    className="invalid-feedback d-block"
                   />
                 </fieldset>
                 <button className="btn btn-success m-5 py-2 px-4" type="submit">Save</button>
@@ -122,6 +159,7 @@ const UpdateTodoPage = () => {
             )
           }
         </Formik>
+        )}
       </div>
     </div>
   )

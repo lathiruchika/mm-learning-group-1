@@ -94,6 +94,20 @@ test('rejects invalid statuses, steps, and story IDs', () => {
   assert.equal(sb.cli('new', 'bad-id').status, 1);
 });
 
+test('set draft restores a missing status line for a story document', () => {
+  const sb = sandbox();
+  const id = 'ABC-6';
+  sb.cli('new', id, '--title', 'PR', '--link', 'https://example/ABC-6');
+  sb.write(`docs/${id}/pr-description.md`, `**Story:** ${id}\n\n## Summary\n`);
+
+  assert.equal(sb.cli('set', id, 'pr', 'draft').status, 0);
+  const doc = sb.read(`docs/${id}/pr-description.md`);
+  assert.match(doc, /^\*\*Story:\*\* ABC-6\n- \*\*Status:\*\* Draft\n\n## Summary/m);
+
+  assert.equal(sb.cli('set', id, 'pr', 'draft').status, 0);
+  assert.equal((sb.read(`docs/${id}/pr-description.md`).match(/^- \*\*Status:/gm) || []).length, 1);
+});
+
 test('lists centralized integrations and records source evidence', () => {
   const sb = sandbox();
   const id = 'ABC-5';

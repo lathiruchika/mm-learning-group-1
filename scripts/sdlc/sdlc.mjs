@@ -132,7 +132,7 @@ const commands = {
     if (!STATUSES.includes(status) || status === 'approved') fail(`status must be one of ${STATUSES.filter((s) => s !== 'approved').join(', ')} (use "approve" to approve)`);
     const prev = state.steps[step.id]?.status;
     state.steps[step.id] = { ...state.steps[step.id], status };
-    if (prev === 'approved') setStatusLine(cfg, id, step, 'Draft');
+    if (prev === 'approved' || status === 'draft') setStatusLine(cfg, id, step, 'Draft');
     if (flags.note && flags.note !== true) {
       state.steps[step.id].notes = [...(state.steps[step.id].notes || []), { at: now(), text: flags.note }];
     }
