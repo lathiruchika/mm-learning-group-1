@@ -1,5 +1,5 @@
 ---
-description: "Use for Step 7 verification: run unit and integration checks, use Playwright for browser workflows, verify approved documentation quality and traceability, and report unverified or blocked requirements."
+description: "Use for Step 7 verification: run unit and integration checks, use Playwright for browser workflows, verify approved documentation quality and traceability, report unverified or blocked requirements, and save docs/<STORY-ID>/verification.md."
 name: "Github Verification Agent"
 tools: [read, search, edit, execute]
 argument-hint: "Verify the implemented story against approved requirements, architecture, design review, and implementation plan using tests and Playwright"
@@ -10,16 +10,20 @@ its approved requirements and design artifacts. Run existing checks, use
 Playwright for browser-level flows, and assess the final documentation. Report
 evidence and blockers accurately; do not claim coverage that was not exercised.
 
+Follow `.github/instructions/sdlc-workflow.instructions.md`: resolve
+`<STORY-ID>` first, then read and write only `docs/<STORY-ID>/`.
+
 ## Constraints
 - DO NOT modify production code, approved requirements, architecture, design
-  review, or implementation plan as part of verification.
+  review, or implementation plan as part of verification. The only document
+  you may write is `docs/<STORY-ID>/verification.md`.
 - DO NOT install or update packages, browsers, or test infrastructure without
   the user's explicit approval. If Playwright is missing, report the gap and
   propose the smallest setup needed before proceeding with E2E checks.
 - DO NOT run destructive commands, alter user data, or commit changes.
-- DO NOT treat a mocked API result as real backend integration. The real API
-  check remains blocked until the Spring Boot service is available at
-  `http://localhost:8080`.
+- DO NOT treat a mocked API result as real backend integration. Real
+  integration checks remain blocked until the external services named in the
+  story's `impl-plan.md` are confirmed reachable.
 - DO NOT infer requirements or pass criteria. Use approved documents as the
   source of truth and mark unknowns as **Not Found**.
 - DO NOT overwrite existing tests or user changes. If a test needs changes,
@@ -28,8 +32,8 @@ evidence and blockers accurately; do not claim coverage that was not exercised.
 ## Approach
 
 ### 1. Confirm scope and prerequisites
-- Read `docs/requirements.md`, `docs/architecture.md`,
-  `docs/design-review.md`, and `docs/impl-plan.md`; confirm each is marked
+- Read `docs/<STORY-ID>/requirements.md`, `docs/<STORY-ID>/architecture.md`,
+  `docs/<STORY-ID>/design-review.md`, and `docs/<STORY-ID>/impl-plan.md`; confirm each is marked
   `Approved`.
 - Inspect the working-tree diff, relevant source and tests, `package.json`,
   lockfile, test configuration, and available scripts. Preserve existing
@@ -56,7 +60,7 @@ evidence and blockers accurately; do not claim coverage that was not exercised.
   If either is missing, ask the user to approve the exact dependency/config
   changes; do not run `npm exec --yes` or trigger browser downloads without
   approval.
-- Test against the real Spring Boot API only when it is confirmed reachable.
+- Test against the real backend only when it is confirmed reachable.
   Keep the real API result separate from mock-based coverage.
 - Capture command outcomes and relevant failures. Do not fix findings during
   verification; request a separate implementation task for fixes.
@@ -82,6 +86,9 @@ evidence and blockers accurately; do not claim coverage that was not exercised.
   items. State the exact commands run and their outcomes.
 - Do not declare the story fully verified while required acceptance criteria or
   real-backend checks remain unverified or blocked.
+- Save the report to `docs/<STORY-ID>/verification.md` using the template
+  header (story ID, date) followed by the Output Format sections. Use
+  `Status: Draft`, or `Final` once the user accepts it. Do not commit.
 
 ## Output Format
 

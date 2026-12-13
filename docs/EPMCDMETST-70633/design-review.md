@@ -1,8 +1,8 @@
 # Design Review — Add basic form validation and inline error messages
 
 - **User Story:** EPMCDMETST-70633 / https://jiraeu.epam.com/browse/EPMCDMETST-70633
-- **Requirements:** `docs/requirements.md` — Approved
-- **Architecture:** `docs/architecture.md` — Approved
+- **Requirements:** `docs/EPMCDMETST-70633/requirements.md` — Approved
+- **Architecture:** `docs/EPMCDMETST-70633/architecture.md` — Approved
 - **Date:** 2026-11-02
 - **Reviewer:** **Not Found**
 - **Status:** Approved
@@ -28,7 +28,7 @@ The architecture reuses the existing React, Formik, and Axios boundaries and map
 - **DR-2:** Route valid form submission through `UpdateTodoPage` before `TodoApi`. Accepted by the user and reflected in the component diagram.
 
 ## 5. Architecture Changes
-Applied to `docs/architecture.md`:
+Applied to `docs/EPMCDMETST-70633/architecture.md`:
 - Updated the component diagram to show Formik passing valid values to `UpdateTodoPage`, which calls `TodoApi`.
 - Clarified in the responsibilities, data flow, and traceability sections that changed fields are revalidated after an invalid submission and only their own errors clear when valid.
 

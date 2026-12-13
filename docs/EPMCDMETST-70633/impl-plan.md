@@ -1,9 +1,9 @@
 # Implementation Plan — Add basic form validation and inline error messages
 
 - **User Story:** EPMCDMETST-70633 / https://jiraeu.epam.com/browse/EPMCDMETST-70633
-- **Requirements:** `docs/requirements.md` — Approved
-- **Architecture:** `docs/architecture.md` — Approved
-- **Design Review:** `docs/design-review.md` — Approved
+- **Requirements:** `docs/EPMCDMETST-70633/requirements.md` — Approved
+- **Architecture:** `docs/EPMCDMETST-70633/architecture.md` — Approved
+- **Design Review:** `docs/EPMCDMETST-70633/design-review.md` — Approved
 - **Date:** 2026-11-02
 - **Author:** **Not Found**
 - **Status:** Approved

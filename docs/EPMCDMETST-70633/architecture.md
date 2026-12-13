@@ -1,7 +1,7 @@
 # Architecture — Add basic form validation and inline error messages
 
 - **User Story:** EPMCDMETST-70633 / https://jiraeu.epam.com/browse/EPMCDMETST-70633
-- **Requirements:** `docs/requirements.md` — Approved
+- **Requirements:** `docs/EPMCDMETST-70633/requirements.md` — Approved
 - **Date:** 2026-11-02
 - **Author:** **Not Found**
 - **Status:** Approved
