@@ -7,8 +7,10 @@
 ## Blocking Issues
 
 1. **High — IP-05 / AC3, FR5: real create/edit and persistence blocked.** The external Spring Boot API, availability, schema, credentials and endpoint behavior are **Not Found** (`impl-plan.md`, IP-05). No backend request or reachability probe was made, per user direction. Mocked successes cannot establish persistence. Next: separately confirm service access and execute real create/edit/persistence validation when authorized.
-2. **High — baseline security/dependency findings remain open.** `review.md` records a hard-coded client-side login credential and `npm audit` exit 1 with 33 vulnerabilities (4 critical, 17 high, 11 moderate, 1 low); actual exploitability is **Not Found**. Plain-HTTP API deployment is also unresolved. These are not fixed or re-audited here. Ruchika Lathi approved proceeding toward PR with unresolved baseline client credential/dependency findings and blocked IP-05 validation as **PR Known Limitations**; this is not a claim of remediation or verification. Next: triage and remediate separately; retain the limitations in the PR.
+2. **High — baseline client-side login credential remains open.** `review.md` records a hard-coded client-side login credential; backend authorization and actual exploitability are **Not Found**. Plain-HTTP API deployment is also unresolved. Ruchika Lathi approved proceeding toward PR with baseline findings and blocked IP-05 validation documented as **PR Known Limitations**; this is not a claim of remediation or verification.
 3. **Medium — architecture/form type-check discrepancy (accepted as PR Known Limitation).** Architecture sections 4 and 7 say submission validation rejects non-string values; `src/components/UpdateTodoPage.jsx` checks `description.length` and date validity without an explicit submission type guard. Edit-load data *is* type-guarded; ordinary text/date inputs supply strings. Non-string form submission was not tested, so a user-reachable failure is **Not Found**. Ruchika Lathi accepted this observation as a PR Known Limitation; no Step 5 changes were requested. This acceptance does not make the behavior verified.
+4. **Medium — five moderate dependency findings remain.** `npm audit --audit-level=high` now passes locally after the dependency refresh, but reports five moderate findings involving `glob` and its ESLint dependency chain. CI on Node 22 has not yet verified the updated lockfile.
+5. **Secret scan not yet verified.** An exact-fingerprint exception was added for a scanner finding on documentation prose; Gitleaks is unavailable locally and CI has not rerun with the exception.
 
 ## Code Checks
 
@@ -17,12 +19,15 @@
 | Gate | Pass | `npm run -s sdlc -- check EPMCDMETST-70633 verification` — exit 0; steps 1–6 approved and current. |
 | Start | Pass | `npm run -s sdlc -- set EPMCDMETST-70633 verification in_progress` — exit 0. |
 | Unit tests | Pass, API mocked | `npm test` — exit 0; 25/25, one file. API functions are Vitest mocks. |
-| Playwright E2E | Pass, API-route-mocked | `npm run test:e2e` — exit 0; 3/3. `e2e/todo-validation.spec.js` uses `page.route` and an in-memory Todo map; not real integration or persistence. Installed Playwright and Chromium were confirmed before running. |
+| Playwright E2E | Pass, API-route-mocked | `npm run test:e2e` — exit 0; 3/3 after installing the approved Chromium binary. `e2e/todo-validation.spec.js` uses `page.route` and an in-memory Todo map; not real integration or persistence. |
 | Real backend integration | Blocked / **Not Found** | No backend reachability check or real GET/POST/PUT was performed. IP-05 remains open. |
 | Lint | Pass | `npm run lint` — exit 0. |
-| Build | Pass | `npm run build` — exit 0; 229 modules transformed. |
-| Documentation validation | Pass | `npm run -s sdlc -- validate` and `npm run -s sdlc -- validate --strict` — each exit 0; 0 errors, 0 warnings. Strict validation is documented in `README.md` and CI. |
-| Documentation drift | 13 reported, manually classified | `npm run -s sdlc -- drift EPMCDMETST-70633` — exit 0; 13 path-reference items, all line-qualified tokens in `review.md`. The four underlying source/test files exist; `scripts/sdlc/sdlc.mjs` checks the whole token including the line suffix. These are checker false positives, not 13 missing files. |
+| Build | Pass | `npm run build` — exit 0; 243 modules transformed. |
+| SDLC tests | Pass | `npm run test:sdlc` — exit 0; 15/15 passed. |
+| Dependency audit | Pass at CI threshold | `npm audit --audit-level=high` — exit 0; five moderate findings remain. |
+| Documentation validation | Pending approvals | `npm run -s sdlc -- validate --strict` reported three stale downstream approvals during remediation. Re-run after review, verification, and PR approvals are current. |
+| Documentation drift | Historical result | An earlier `npm run -s sdlc -- drift EPMCDMETST-70633` reported 13 line-qualified path-reference items, manually classified as checker false positives. It was not rerun after this review update. |
+| Execution environment | Local only | Tests and audit ran on Windows with Node 24; the updated Node 22 GitHub workflow has not yet run. |
 
 ### Criteria and finding traceability
 
@@ -49,15 +54,16 @@ All unit/API results below use mocks; browser evidence uses route mocks. The map
 - The six approved input documents contain the headings required by their respective templates and consistently identify EPMCDMETST-70633. The gate confirms current approvals, not correctness of every claim.
 - Requirements FR1–FR9, NFR1 and AC1–AC8 map through architecture and plan to tasks; the log records IP-01–IP-04 and IP-06–IP-10, and explicitly blocks IP-05. Design review DR-1–DR-5 remain observations, not design changes; the plan maps each to tasks. Review reports frontend checks separately from real integration.
 - Architecture's submit-time non-string guard claim differs from the code as described above. Design review's pre-implementation observations and its historical drift count describe an earlier review, not current failures. The old workflow notes claiming test tooling is absent are stale: current approved plan and design review acknowledge Vitest and Playwright. The previous verification draft's 1-test and 5-tooling-drift statements were outdated and are replaced here.
-- `validate --strict` does not prove requirements coverage or resolve the 13 drift warnings. No approved input document was changed.
+- The previous `validate --strict` result does not prove requirements coverage or resolve the historical drift warnings. It must be rerun after stale approvals are refreshed.
 
 ## Unverified and **Not Found** Items
 
 - Real backend availability, schema, access, failure/validation contracts, successful create/edit and persistence: **Not Found**. No real integration attempted.
 - Exact approved generic message wording: **Not Found**; operation-specific safe messages are tested with mocks.
-- Current audit result and remediation status beyond the approved review: **Not Found**; `npm audit` was not rerun and no packages were installed or changed.
+- The refreshed audit passes at the high/critical threshold; five moderate dependency findings remain.
+- The Node 22 CI environment and the exact-fingerprint Gitleaks exception remain unverified on GitHub.
 - Browser-level unavailable-dependency/failure recovery, reverse-order error clearing, non-empty invalid date form submission, and non-string Formik values are untested, not asserted failures. Non-string Formik submission was accepted as a PR Known Limitation; no user-reachable failure is established. Do not treat these as real-backend checks.
-- `npm run test:sdlc` was not run in this verification; it is not one of the configured story code checks. No browser download, integration probe, approval, commit, branch, push or PR was performed.
+- The approved Chromium download was used for mocked E2E checks. No real-backend integration probe was performed.
 
 ## Overall Verification Status
 

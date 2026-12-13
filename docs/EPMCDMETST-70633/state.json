@@ -87,26 +87,30 @@
         {
           "at": "2026-12-13T17:27:29.521Z",
           "text": "IP-06 through IP-10 implemented; npm test 25/25, lint/build passed, mocked E2E 3/3 passed; IP-05 real backend remains blocked; no real backend integration claimed."
+        },
+        {
+          "at": "2026-12-13T18:19:24.147Z",
+          "text": "CI dependency remediation: npm audit --audit-level=high passes with 5 moderate findings; lint, 25 unit tests, build, 3 mocked E2E tests, and 15 SDLC tests pass locally on Node 24; CI Node 22 remains unverified."
         }
       ],
       "approvedBy": "Ruchika Lathi",
-      "approvedAt": "2026-12-13T17:29:43.220Z",
-      "docHash": "056c9d27a6358c65",
+      "approvedAt": "2026-12-13T18:20:00.857Z",
+      "docHash": "6bc0ce4fab10d9c2",
       "inputHashes": {
         "impl-plan": "14a3816bc904130e"
       },
-      "codeHash": "216a039e37e1f81c"
+      "codeHash": "f4c04502e58eacc2"
     },
     "review": {
       "status": "approved",
       "approvedBy": "Ruchika Lathi",
-      "approvedAt": "2026-12-13T17:33:53.970Z",
-      "docHash": "bc22e590e2921e64",
+      "approvedAt": "2026-12-13T18:21:13.440Z",
+      "docHash": "f478b204c4e1f67d",
       "inputHashes": {
         "requirements": "47078aa2041371da",
-        "implementation": "056c9d27a6358c65"
+        "implementation": "6bc0ce4fab10d9c2"
       },
-      "codeHash": "216a039e37e1f81c",
+      "codeHash": "f4c04502e58eacc2",
       "notes": [
         {
           "at": "2026-12-13T16:46:22.245Z",
@@ -121,17 +125,17 @@
     "verification": {
       "status": "approved",
       "approvedBy": "Ruchika Lathi",
-      "approvedAt": "2026-12-13T17:48:02.734Z",
-      "docHash": "ede43c049fbf5d99",
+      "approvedAt": "2026-12-13T18:22:08.789Z",
+      "docHash": "e0fa542d584d76df",
       "inputHashes": {
         "requirements": "47078aa2041371da",
         "architecture": "a11e878ad423fec9",
         "design-review": "c3648c1ae2e89470",
         "impl-plan": "14a3816bc904130e",
-        "implementation": "056c9d27a6358c65",
-        "review": "bc22e590e2921e64"
+        "implementation": "6bc0ce4fab10d9c2",
+        "review": "f478b204c4e1f67d"
       },
-      "codeHash": "216a039e37e1f81c",
+      "codeHash": "f4c04502e58eacc2",
       "notes": [
         {
           "at": "2026-12-13T17:47:26.935Z",
@@ -142,18 +146,19 @@
     "pr": {
       "status": "approved",
       "approvedBy": "Ruchika Lathi",
-      "approvedAt": "2026-12-13T17:57:32.494Z",
-      "docHash": "67554b21e506ad59",
+      "approvedAt": "2026-12-13T18:23:51.923Z",
+      "docHash": "c8ef732e17f854c6",
       "inputHashes": {
-        "review": "bc22e590e2921e64",
-        "verification": "ede43c049fbf5d99"
+        "review": "f478b204c4e1f67d",
+        "verification": "e0fa542d584d76df"
       },
-      "codeHash": "216a039e37e1f81c"
+      "codeHash": "f4c04502e58eacc2"
     }
   },
   "pr": {
-    "url": null,
-    "branch": null
+    "url": "https://github.com/lathiruchika/mm-learning-group-1/pull/15",
+    "branch": "feature/EPMCDMETST-70633-basic-form-validation",
+    "recordedAt": "2026-12-13T18:00:08.665Z"
   },
   "history": [
     {
@@ -536,6 +541,116 @@
     },
     {
       "at": "2026-12-13T17:57:32.500Z",
+      "step": "pr",
+      "action": "approved",
+      "by": "Ruchika Lathi"
+    },
+    {
+      "at": "2026-12-13T18:00:08.666Z",
+      "step": "pr",
+      "action": "pr-recorded",
+      "by": "Not Found",
+      "note": "https://github.com/lathiruchika/mm-learning-group-1/pull/15"
+    },
+    {
+      "at": "2026-12-13T18:13:58.512Z",
+      "step": "implementation",
+      "action": "reopened",
+      "by": "Ruchika Lathi"
+    },
+    {
+      "at": "2026-12-13T18:14:07.570Z",
+      "step": "implementation",
+      "action": "status:in_progress",
+      "by": "Not Found"
+    },
+    {
+      "at": "2026-12-13T18:19:24.148Z",
+      "step": "implementation",
+      "action": "note",
+      "by": "Not Found",
+      "note": "CI dependency remediation: npm audit --audit-level=high passes with 5 moderate findings; lint, 25 unit tests, build, 3 mocked E2E tests, and 15 SDLC tests pass locally on Node 24; CI Node 22 remains unverified."
+    },
+    {
+      "at": "2026-12-13T18:19:24.563Z",
+      "step": "implementation",
+      "action": "status:draft",
+      "by": "Not Found"
+    },
+    {
+      "at": "2026-12-13T18:20:00.863Z",
+      "step": "implementation",
+      "action": "approved",
+      "by": "Ruchika Lathi"
+    },
+    {
+      "at": "2026-12-13T18:20:11.067Z",
+      "step": "review",
+      "action": "reopened",
+      "by": "Ruchika Lathi"
+    },
+    {
+      "at": "2026-12-13T18:20:11.516Z",
+      "step": "review",
+      "action": "status:in_progress",
+      "by": "Not Found"
+    },
+    {
+      "at": "2026-12-13T18:20:59.432Z",
+      "step": "review",
+      "action": "status:draft",
+      "by": "Not Found"
+    },
+    {
+      "at": "2026-12-13T18:21:13.446Z",
+      "step": "review",
+      "action": "approved",
+      "by": "Ruchika Lathi"
+    },
+    {
+      "at": "2026-12-13T18:21:21.205Z",
+      "step": "verification",
+      "action": "reopened",
+      "by": "Ruchika Lathi"
+    },
+    {
+      "at": "2026-12-13T18:21:21.652Z",
+      "step": "verification",
+      "action": "status:in_progress",
+      "by": "Not Found"
+    },
+    {
+      "at": "2026-12-13T18:21:52.406Z",
+      "step": "verification",
+      "action": "status:draft",
+      "by": "Not Found"
+    },
+    {
+      "at": "2026-12-13T18:22:08.795Z",
+      "step": "verification",
+      "action": "approved",
+      "by": "Ruchika Lathi"
+    },
+    {
+      "at": "2026-12-13T18:22:26.187Z",
+      "step": "pr",
+      "action": "reopened",
+      "by": "Ruchika Lathi"
+    },
+    {
+      "at": "2026-12-13T18:22:26.588Z",
+      "step": "pr",
+      "action": "status:in_progress",
+      "by": "Not Found"
+    },
+    {
+      "at": "2026-12-13T18:23:31.832Z",
+      "step": "pr",
+      "action": "status:draft",
+      "by": "Not Found"
+    },
+    {
+      "at": "2026-12-13T18:23:51.930Z",
       "step": "pr",
       "action": "approved",
       "by": "Ruchika Lathi"

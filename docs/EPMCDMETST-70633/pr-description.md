@@ -6,7 +6,7 @@
 ## Summary
 <!-- 2-3 sentences: what was built and why. -->
 
-This change completes basic Todo create/edit validation and adds accessible inline errors for invalid required description and target-date values. It also gates malformed edit-load responses and provides generic failure feedback, Retry, and resubmission behavior for the frontend workflow. The SDLC CLI can now restore missing Draft status metadata in recognized story documents.
+This change improves Todo form validation and error handling and adds an SDLC CLI draft-status recovery path. It also upgrades dependencies and CI Node versions to address high and critical audit findings, and adds a narrowly scoped exception for a documentation-only secret-scan finding.
 
 ## Changes Made
 <!-- Every added/modified file and the reason. -->
@@ -15,6 +15,10 @@ This change completes basic Todo create/edit validation and adds accessible inli
 - `test/UpdateTodoPage.test.jsx` — Adds and updates mocked unit coverage for malformed/missing/null/non-string/invalid edit values, loading and Retry states, safe failures, retained values, resubmission, and the existing create/edit validation behavior.
 - `scripts/sdlc/lib.mjs`, `scripts/sdlc/sdlc.mjs` — Let the SDLC CLI draft-setting command restore a missing Draft status line after a recognized story heading.
 - `scripts/sdlc/test/sdlc.test.mjs` — Covers missing status-line recovery and ensures repeated draft setting does not add duplicate lines.
+- `package.json`, `package-lock.json` — Upgrade application and test/build dependencies and refresh the dependency tree.
+- `.github/workflows/sdlc.yml` — Use Node 22 for the upgraded test and build tools.
+- `.gitleaksignore` — Exclude one exact false-positive fingerprint on documentation prose; other findings remain enabled.
+- `README.md` — Update the Node prerequisite for the upgraded tooling.
 - `docs/EPMCDMETST-70633/requirements.md` — Approved requirements and acceptance criteria for FR1–FR9 and NFR1.
 - `docs/EPMCDMETST-70633/architecture.md` — Approved frontend architecture context for the implementation.
 - `docs/EPMCDMETST-70633/design-review.md` — Approved design-review observations for malformed loads and API failure/recovery behavior.
@@ -30,16 +34,16 @@ This change completes basic Todo create/edit validation and adds accessible inli
 <!-- Commands and results, or CI links. Label mocked checks. -->
 
 - `npm run -s sdlc -- check EPMCDMETST-70633 pr` — Exit 0: all `pr` inputs are approved and current.
+- `npm ci` — Exit 0: clean installation from the updated lockfile on Node 24.
 - `npm run lint` — Exit 0, no findings.
 - `npm test` — Exit 0: 25/25 Vitest tests passed. API calls are Vitest mocks.
-- `npm run build` — Exit 0: 229 modules transformed.
+- `npm run build` — Exit 0: 243 modules transformed.
 - **Mocked E2E:** `npm run test:e2e` — Exit 0: 3/3 Playwright tests passed for route-mocked create/edit frontend flows. `e2e/todo-validation.spec.js` uses in-memory route mocks and verifies no real integration or persistence.
-- `npm run -s sdlc -- validate` — Exit 0: 0 errors, 0 warnings.
-- `npm run -s sdlc -- validate --strict` — Exit 0: 0 errors, 0 warnings.
+- `npm run -s sdlc -- validate --strict` — Reported stale review, verification, and PR approvals during remediation; rerun after approvals are refreshed.
 - `npm run test:sdlc` — Exit 0: 15 SDLC framework tests passed, including missing status-line recovery.
 - `npm run -s sdlc -- drift EPMCDMETST-70633` — Exit 0: 13 line-qualified path-reference warnings in `review.md` manually classified as checker false positives; the underlying source/test files exist.
-- `npm audit` — Exit 1: 33 vulnerabilities (4 critical, 17 high, 11 moderate, 1 low). Remediation was not performed.
-- CI link / recent CI result: **Not Found**.
+- `npm audit --audit-level=high` — Exit 0: no high or critical findings; 5 moderate findings remain.
+- Prior GitHub CI: https://github.com/lathiruchika/mm-learning-group-1/actions/runs/49143939650 — audit and secret scan failed before remediation. The changes have not yet been pushed or verified in CI.
 - Real-backend reachability and integration evidence: **Not Found**.
 
 ## Known Limitations
@@ -48,12 +52,12 @@ This change completes basic Todo create/edit validation and adds accessible inli
 - IP-05 and real create/edit persistence validation remain blocked: the external Spring Boot API, schema, availability, credentials, and failure contracts are **Not Found**. No real GET/POST/PUT request was made.
 - Unit and Playwright API-route-mocked successes establish frontend behavior only; they do not establish real-backend availability, persistence, or server validation.
 - Baseline hard-coded client-side login credential in `src/components/security/AuthProvider.jsx:13` remains unresolved. It is not claimed as fixed or verified.
-- `npm audit` reports 33 vulnerabilities (4 critical, 17 high, 11 moderate, 1 low) and remains unresolved; reachability and remediation impact are **Not Found**. No dependency changes or `npm audit fix` were performed.
+- Five moderate dependency findings remain; their reachability and remediation impact are **Not Found**.
+- The Node 22 GitHub workflow and exact-fingerprint secret-scan exception have not yet been verified in CI. Local checks used Node 24.
 - Plain-HTTP `http://localhost:8080` API configuration and deployment transport ambiguity in `src/components/api/TodoApi.js:4` remain unresolved.
 - Architecture sections 4 and 7 describe submission rejection for non-string values, while `src/components/UpdateTodoPage.jsx` does not contain an explicit submit-time non-string guard. This discrepancy was accepted as a Known Limitation; non-string Formik submission behavior is not claimed as verified.
 - Browser-level failure/recovery, reverse-order correction, non-empty invalid-date submission, and rapid successive correction cases are **Not Found** or unverified.
 - Exact approved generic message wording is **Not Found**; implemented operation-specific safe messages were tested with mocks.
-- A current audit rerun beyond the approved review evidence is **Not Found**.
 - Backend error and validation contracts are **Not Found**.
 - The login-form email-validation and server-side business-rule scope is out of scope or **Not Found**.
 

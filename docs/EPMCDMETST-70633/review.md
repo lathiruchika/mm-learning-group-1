@@ -2,7 +2,7 @@
 
 - **User Story:** EPMCDMETST-70633 / https://jiraeu.epam.com/browse/EPMCDMETST-70633
 - **Requirements:** `docs/EPMCDMETST-70633/requirements.md` — Approved
-- **Scope Reviewed:** Full staged and unstaged working-tree diff against `HEAD`; `main` local branch; story source, tests, implementation log, and approved design inputs
+- **Scope Reviewed:** Story implementation and subsequent dependency, CI, and scanner remediation on the feature branch; approved design inputs and implementation log
 - **Date:** 2026-12-13
 - **Status:** Approved
 
@@ -14,11 +14,17 @@
 - **Impact:** The frontend bundle exposes the credential and the client-side login gate is not a security boundary; backend authentication/authorization behavior is **Not Found**.
 - **Fix:** Replace this demo credential check with a server-side authentication and authorization flow. Remove and rotate the credential if it has any use beyond a disposable demo.
 
-### High — The dependency audit reports 33 vulnerabilities
-- **Location:** `package.json:17-37`; `package-lock.json`
-- **Evidence:** `npm audit` completed with exit code 1 and reported 33 vulnerabilities: 4 critical, 17 high, 11 moderate, and 1 low. The dependency tree includes findings in Axios, React Router, Vite/esbuild, Vitest/tooling, Moment, and transitive packages. The package and lockfile are outside this story's implementation diff except that they remain in the current repository.
-- **Impact:** The repository contains known vulnerable dependency versions; reachability and deployment impact were not established. Aggregate severity is not evidence that every advisory is exploitable in this application.
-- **Fix:** Triage the advisories by actual runtime/tooling usage, then update approved dependency versions and the lockfile and rerun lint, unit, build, E2E, and audit. No `npm audit fix` or force fix was run.
+### Medium — Five moderate dependency findings remain
+- **Location:** `package-lock.json`; ESLint's transitive dependency chain.
+- **Evidence:** After the approved dependency refresh, `npm audit --audit-level=high` exited 0 and reported five moderate findings involving `glob` and its dependents. The earlier audit reported 33 vulnerabilities, including high and critical findings; that is historical evidence, not the current audit result.
+- **Impact:** The CI high/critical audit threshold is satisfied locally, but moderate dependency findings remain. Actual exploitability is **Not Found**.
+- **Fix:** Review the remaining advisories and ESLint upgrade compatibility separately. No forced audit remediation was run.
+
+### Observation — Secret-scan exception and CI remain unverified
+- **Location:** `.gitleaksignore`; `docs/EPMCDMETST-70633/verification.md:56` in commit `bc9a430`.
+- **Evidence:** The CI secret scan reported a `generic-api-key` finding on ordinary documentation prose. The new exception matches only that finding's commit, path, rule, and line. Gitleaks is not installed locally, so the exception has not been tested with the scanner.
+- **Impact:** The secret-scan gate must be verified by a new CI run; the exception does not suppress other fingerprints.
+- **Fix:** Verify the exception and remaining scanner results in CI before merging.
 
 ### Medium — Plain-HTTP localhost API configuration has deployment ambiguity
 - **Location:** `src/components/api/TodoApi.js:4`
@@ -42,7 +48,7 @@
 | Test Coverage | Pass for frontend mocked scope | `npm test` passed 25/25. `npm run test:e2e` passed 3/3 mock-routed Playwright tests. Unit tests cover malformed edit loads, GET retry, safe GET/POST/PUT feedback, and POST/PUT retained values/resubmission. IP-05 real-backend validation remains blocked; no real service was used. |
 | Code Clarity | Pass | Field labels, inline errors, load states, and operation feedback are direct and scoped to `UpdateTodoPage.jsx`; no material clarity risk found. |
 | DRY Principle | Pass | No material duplication risk was found in the reviewed implementation or tests. |
-| Dependency Safety | Failed audit | `npm audit` exited 1 with 33 vulnerabilities (4 critical, 17 high, 11 moderate, 1 low). No audit remediation was run. |
+| Dependency Safety | Partial | `npm audit --audit-level=high` exited 0 after dependency updates; 5 moderate findings remain. GitHub CI on Node 22 has not yet run against the changes. |
 
 ## Open Questions and Test Gaps
 - **IP-05 is blocked / Not Found:** the external Spring Boot Todo API, schema, real endpoint behavior, availability, and credentials were not provided. Real create/edit persistence and backend validation cannot be verified.
@@ -50,15 +56,18 @@
 - Backend error and validation contracts: **Not Found**. Frontend generic handling is implemented, but server behavior cannot be confirmed.
 - Playwright tests are route-mocked in `e2e/todo-validation.spec.js`; they verify frontend behavior only, not real backend persistence or availability.
 - Approver identity for the implementation/documentation state is present in the SDLC state, but no review approver identity is requested by this document until user approval.
+- CI has not rerun with the dependency upgrades or exact-fingerprint secret-scan exception. The five moderate audit findings remain open.
 
 ## Scope Summary
 - Gate: `npm run -s sdlc -- check EPMCDMETST-70633 review` exited 0: `OK: all inputs of "review" are approved and current.`
 - Review step was set to `in_progress` with `npm run -s sdlc -- set EPMCDMETST-70633 review in_progress`.
-- Repository state: local `main` with the story and workflow documents staged/unstaged in the working tree; the implementation diff is primarily `src/components/UpdateTodoPage.jsx` and `test/UpdateTodoPage.test.jsx`. The working-tree diff also contains the approved story documents and workflow-managed state changes.
-- Git status is not a clean/PR-ready branch state: `main` and implementation/story changes are present locally. No commits, branches, pushes, or PR operations were performed.
+- Current branch: `feature/EPMCDMETST-70633-basic-form-validation`; dependency, CI, documentation, scanner exception, and workflow-state changes are local and uncommitted.
 - `npm run lint` — exit 0, no findings.
 - `npm test` — exit 0, 25/25 tests passed.
-- `npm run build` — exit 0, 229 modules transformed.
+- `npm run build` — exit 0, 243 modules transformed.
 - `npm run test:e2e` — exit 0, 3/3 Playwright tests passed using route mocks.
-- `npm audit` — exit 1, 33 vulnerabilities (1 low, 11 moderate, 17 high, 4 critical). No fix was run.
+- `npm run test:sdlc` — exit 0, 15/15 tests passed.
+- `npm audit --audit-level=high` — exit 0; five moderate findings remain.
+- `npm run -s sdlc -- validate --strict` reported three stale downstream approvals; those approvals require refresh before the framework CI gate can pass.
+- These checks ran locally on Node 24; CI Node 22 and GitHub checks remain unverified for the changes.
 - This review refresh owns only `docs/EPMCDMETST-70633/review.md`; source, tests, other story documents, and state were not edited directly. Workflow state was changed only through the SDLC CLI to `in_progress` and will be changed to `draft` through the CLI.

@@ -27,3 +27,5 @@ All notable changes to this project are documented here. The format follows
   retained form values after failed save attempts.
 - SDLC CLI draft status setting restores a missing status line for recognized
   story documents.
+- EPMCDMETST-70633: updated dependencies and CI Node version to address
+  high and critical audit findings; retained five moderate findings for review.
