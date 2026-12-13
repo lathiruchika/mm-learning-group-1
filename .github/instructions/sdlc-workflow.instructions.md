@@ -79,6 +79,21 @@ cause is resolved, set the step back to `in_progress`.
 - The PR agent proposes new entries at the end of a story; append them only
   after the user approves. Never record secrets or personal data.
 
+## Central integrations
+
+- Read `.github/sdlc.config.json` → `integrations` and `.vscode/mcp.json` →
+  `servers` before using Jira, Confluence, GitHub, or Playwright.
+- Use the `atlassian` MCP server for Jira and Confluence reads, the `github`
+  MCP server or `gh` CLI for GitHub operations, and the `playwright` MCP
+  server or `npm run test:e2e` for browser verification.
+- Agents must use the `sdlc-integrations` skill rather than duplicating
+  credential, fallback, or operation rules.
+- Record reusable external evidence with
+  `npm run -s sdlc -- record-source <ID> <integration> --url <URL> --ref <ref> --step <step>`.
+  Store references, not complete copied pages or conversations.
+- MCP outages and blocked external dependencies follow the Error policy:
+  do not invent data or mock results as real integration evidence.
+
 ## Rules for every step
 
 - Mark anything unknown or not applicable as `**Not Found**`; never invent it.

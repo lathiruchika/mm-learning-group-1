@@ -201,6 +201,43 @@ const commands = {
     console.log(`Recorded PR ${flags.url} for ${id}`);
   },
 
+  integrations() {
+    const integrations = Object.entries(cfg.integrations || {});
+    if (!integrations.length) {
+      console.log('No integrations configured.');
+      return;
+    }
+    if (flags.json) {
+      console.log(JSON.stringify(Object.fromEntries(integrations), null, 2));
+      return;
+    }
+    for (const [name, integration] of integrations) {
+      console.log(`${name}: MCP=${integration.mcpServer} | auth=${integration.auth} | readOnly=${integration.readOnly} | steps=${integration.allowedSteps.join(', ')}`);
+      console.log(`  ${integration.purpose}`);
+      console.log(`  fallback: ${integration.fallback}`);
+    }
+  },
+
+  'record-source'() {
+    const [id, source] = positional;
+    const state = requireStory(id);
+    if (!source || !cfg.integrations?.[source]) fail(`integration must be one of ${Object.keys(cfg.integrations || {}).join(', ')}`);
+    if (!flags.url && !flags.ref) fail('provide --url or --ref for the external source');
+    const entry = {
+      integration: source,
+      url: flags.url && flags.url !== true ? flags.url : null,
+      ref: flags.ref && flags.ref !== true ? flags.ref : null,
+      title: flags.title && flags.title !== true ? flags.title : null,
+      step: flags.step && flags.step !== true ? flags.step : null,
+      at: now(),
+    };
+    state.sources = state.sources || [];
+    state.sources.push(entry);
+    log(state, entry.step || null, `source:${source}`, entry.url || entry.ref);
+    saveState(cfg, id, state);
+    console.log(`Recorded ${source} source for ${id}`);
+  },
+
   drift() {
     const ids = positional[0] ? [positional[0]] : listStories(cfg);
     const pkg = JSON.parse(readText('package.json'));
@@ -216,7 +253,7 @@ const commands = {
               console.log(`${at}: referenced path \`${token}\` does not exist`); count += 1;
             }
           }
-          for (const [, script] of line.matchAll(/`npm run ([\w:-]+)/g)) {
+          for (const [, script] of line.matchAll(/`npm run(?: -s)? ([\w:-]+)/g)) {
             if (!pkg.scripts?.[script]) { console.log(`${at}: \`npm run ${script}\` is not a package.json script`); count += 1; }
           }
           if (/Not Found/.test(line)) {
@@ -253,6 +290,27 @@ const commands = {
       if (!exists(`${cfg.story.templateDir}/${step.doc}`)) errors.push(`config: template ${cfg.story.templateDir}/${step.doc} is missing`);
     }
     if (cfg.orchestrator && !agents.has(cfg.orchestrator)) errors.push(`config: orchestrator "${cfg.orchestrator}" not found`);
+
+    if (exists('.vscode/mcp.json')) {
+      try {
+        const mcp = JSON.parse(readText('.vscode/mcp.json'));
+        const servers = mcp.servers || {};
+        for (const [name, integration] of Object.entries(cfg.integrations || {})) {
+          if (!servers[integration.mcpServer]) errors.push(`.vscode/mcp.json: MCP server "${integration.mcpServer}" for integration "${name}" is missing`);
+        }
+        for (const serverName of new Set(Object.values(cfg.integrations || {}).map((i) => i.mcpServer))) {
+          if (!servers[serverName]) continue;
+          const server = servers[serverName];
+          if (serverName === 'atlassian' && server.type !== 'stdio') errors.push('.vscode/mcp.json: Atlassian server must use stdio');
+          if (serverName === 'github' && server.type !== 'http') warnings.push('.vscode/mcp.json: GitHub MCP is expected to use the hosted HTTP server unless an approved local implementation is configured');
+          if (serverName === 'playwright' && server.type !== 'stdio') errors.push('.vscode/mcp.json: Playwright MCP must use stdio');
+        }
+      } catch (err) {
+        errors.push(`.vscode/mcp.json: ${err.message}`);
+      }
+    } else {
+      errors.push('.vscode/mcp.json is missing');
+    }
 
     const pkg = JSON.parse(readText('package.json'));
     const instructions = exists('.github/copilot-instructions.md') ? readText('.github/copilot-instructions.md') : '';
@@ -332,6 +390,8 @@ const commands = {
   approve <ID> <step> --by <name>         Record human approval with document/input/code hashes
   reopen <ID> <step> --by <name>          Return an approved step to draft (downstream becomes stale)
   record-pr <ID> --url <url> [--branch b] Record the created pull request
+  integrations [--json]                   List centralized Jira, Confluence, GitHub, and Playwright integration metadata
+  record-source <ID> <integration>        Record an external source; use --url or --ref and optional --step/--title
   drift [ID] [--strict]                   Find doc claims that no longer match the repository
   validate [--strict]                     Validate config, agents, prompts, skills, hooks, and stories
 Steps: ${cfg.steps.map((s) => s.id).join(', ')}`);

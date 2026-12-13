@@ -1,7 +1,7 @@
 ---
 description: "Step 8 — Use to create the pull request with Agent Mode: generate the PR description (Summary, Changes Made, Test Evidence, Known Limitations, Reviewer Checklist) and changelog entry, open the PR after human approval, and capture lessons learned."
 name: "Github PR Creation Agent"
-tools: [read, search, edit, execute]
+tools: [read, search, edit, execute, github/*]
 argument-hint: "Story ID, e.g. 'Create the PR for EPMCDMETST-70633'"
 hooks:
   preToolUse:

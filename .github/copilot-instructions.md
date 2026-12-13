@@ -49,5 +49,9 @@ Work is delivered through the story-based workflow in
   `docs/_knowledge/`.
 - **Guardrails:** hooks in `.github/hooks/` run `scripts/sdlc/hooks/`; CI in
   `.github/workflows/sdlc.yml`.
+- **Integrations:** use `.github/instructions/integrations.instructions.md`
+  and the `sdlc-integrations` skill. The registry is
+  `.github/sdlc.config.json` → `integrations`; MCP servers are registered in
+  `.vscode/mcp.json`.
 
 `docs/capstone.md` is the source brief, not a story.

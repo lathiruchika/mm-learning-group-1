@@ -54,6 +54,10 @@ Follow `.github/instructions/sdlc-workflow.instructions.md`.
   commands.
 - DO NOT approve, reopen, or change state on the user's behalf.
 - DO NOT invent status; report only what the CLI and documents show.
+- The central integration registry is available in
+  `.github/sdlc.config.json` → `integrations`. Route integration work to the
+  matching allowed step agent; do not read Jira, Confluence, GitHub, or
+  Playwright directly in orchestration unless only the central status is needed.
 
 ## Approach
 1. Resolve the story: use the given ID, otherwise run

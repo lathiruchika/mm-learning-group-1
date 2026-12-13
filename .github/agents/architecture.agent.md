@@ -1,7 +1,7 @@
 ---
 description: "Step 2 — Use when designing or documenting a high-level system architecture from docs/<STORY-ID>/requirements.md, including component diagrams, technology choices, responsibilities, data flow, and architecture.md."
 name: "Github Architecture Analyst"
-tools: [read, search, edit, execute, web]
+tools: [read, search, edit, execute, web, atlassian/*]
 argument-hint: "Story ID, e.g. 'Create the architecture for EPMCDMETST-70633'"
 hooks:
   preToolUse:

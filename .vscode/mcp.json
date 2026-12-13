@@ -5,17 +5,47 @@
       "type": "promptString",
       "description": "Jira Data Center Personal Access Token (from jiraeu.epam.com > Profile > Personal Access Tokens)",
       "password": true
+    },
+    {
+      "id": "confluence-url",
+      "type": "promptString",
+      "description": "Confluence base URL",
+      "password": false
+    },
+    {
+      "id": "confluence-username",
+      "type": "promptString",
+      "description": "Confluence username or email",
+      "password": false
+    },
+    {
+      "id": "confluence-pat",
+      "type": "promptString",
+      "description": "Confluence Personal Access Token",
+      "password": true
     }
   ],
   "servers": {
-    "jira": {
+    "atlassian": {
       "type": "stdio",
       "command": "pipx",
       "args": ["run", "--spec", "mcp-atlassian==0.24.10", "mcp-atlassian"],
       "env": {
         "JIRA_URL": "https://jiraeu.epam.com",
-        "JIRA_PERSONAL_TOKEN": "${input:jira-pat}"
+        "JIRA_PERSONAL_TOKEN": "${input:jira-pat}",
+        "CONFLUENCE_URL": "${input:confluence-url}",
+        "CONFLUENCE_USERNAME": "${input:confluence-username}",
+        "CONFLUENCE_PERSONAL_TOKEN": "${input:confluence-pat}"
       }
+    },
+    "github": {
+      "type": "http",
+      "url": "https://api.githubcopilot.com/mcp/"
+    },
+    "playwright": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["--yes", "@playwright/mcp@0.0.87"]
     }
   }
 }

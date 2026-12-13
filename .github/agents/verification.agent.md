@@ -1,7 +1,7 @@
 ---
 description: "Step 7 — Use for verification: run unit and integration checks, use Playwright for browser workflows, check approved documentation quality, traceability, and drift, report unverified or blocked requirements, and save docs/<STORY-ID>/verification.md."
 name: "Github Verification Agent"
-tools: [read, search, edit, execute]
+tools: [read, search, edit, execute, playwright/*, github/*]
 argument-hint: "Story ID, e.g. 'Verify EPMCDMETST-70633'"
 hooks:
   preToolUse:

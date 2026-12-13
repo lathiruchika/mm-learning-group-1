@@ -93,3 +93,23 @@ test('rejects invalid statuses, steps, and story IDs', () => {
   assert.equal(sb.cli('set', 'ABC-3', 'nope', 'draft').status, 1);
   assert.equal(sb.cli('new', 'bad-id').status, 1);
 });
+
+test('lists centralized integrations and records source evidence', () => {
+  const sb = sandbox();
+  const id = 'ABC-5';
+  sb.cli('new', id, '--title', 'Integrations', '--link', 'https://example/ABC-5');
+
+  const listed = sb.cli('integrations');
+  assert.equal(listed.status, 0);
+  assert.match(listed.stdout, /jira:/);
+  assert.match(listed.stdout, /confluence:/);
+  assert.match(listed.stdout, /github:/);
+  assert.match(listed.stdout, /playwright:/);
+
+  assert.equal(sb.cli('record-source', id, 'github', '--url', 'https://github.com/acme/repo/pull/12', '--ref', 'acme/repo#12', '--step', 'pr').status, 0);
+  const state = JSON.parse(sb.read(`docs/${id}/state.json`));
+  assert.equal(state.sources.length, 1);
+  assert.equal(state.sources[0].integration, 'github');
+  assert.equal(state.sources[0].ref, 'acme/repo#12');
+  assert.equal(sb.cli('record-source', id, 'unknown', '--url', 'https://example').status, 1);
+});

@@ -15,6 +15,7 @@ try {
   }
   if (lines.length === 1) lines.push('- No stories yet. Start with the /new-story prompt.');
   lines.push(`Shared knowledge: ${cfg.story.knowledgeDir}/ (decisions and lessons learned).`);
+  lines.push(`Integrations: ${Object.keys(cfg.integrations || {}).join(', ')} — registry .github/sdlc.config.json, MCP .vscode/mcp.json.`);
   process.stdout.write(JSON.stringify({ additionalContext: lines.join('\n') }));
 } catch (err) {
   console.error(`SDLC session-context hook error: ${err.message}`);
