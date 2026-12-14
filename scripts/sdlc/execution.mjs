@@ -22,6 +22,55 @@ function validateValue(value, schema, label, errors) {
 import { summarizeValue } from './memory.mjs';
 import { createAgentMessage, createStructuredResponse, validateAgentMessage } from './communication.mjs';
 
+const PERMANENT_ERROR_CODES = new Set([
+  'PERMANENT',
+  'INVALID_AGENT_OUTPUT',
+  'HUMAN_APPROVAL_REQUIRED',
+  'AGENT_NOT_FOUND',
+  'TOOL_NOT_AUTHORIZED',
+  'AUTHENTICATION_FAILED',
+  'UNAUTHORIZED',
+  'FORBIDDEN',
+]);
+
+export function classifyFailure(error) {
+  if (!error) return 'permanent';
+  if (typeof error === 'object' && (error.permanent === true || error.transient === false)) return 'permanent';
+  const code = typeof error === 'object'
+    ? String(error.code || error.errorCode || '').toUpperCase()
+    : '';
+  if (PERMANENT_ERROR_CODES.has(code)) return 'permanent';
+  if (typeof error === 'object' && error.transient === true) return 'transient';
+  const text = typeof error === 'object'
+    ? String(error.message || error.error || '')
+    : String(error);
+  if (/\b(temporary|transient|timeout|timed out|econnreset|econnrefused|enotfound|eai_again|network|429|408|500|502|503|504)\b/i.test(text)) return 'transient';
+  return 'permanent';
+}
+
+function sleep(milliseconds) {
+  return new Promise((resolve) => setTimeout(resolve, milliseconds));
+}
+
+async function withTimeout(promise, timeoutMs, signal) {
+  if (signal?.aborted) throw Object.assign(new Error('Workflow cancelled'), { code: 'CANCELLED' });
+  let timer;
+  let cancelListener;
+  const timeout = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(Object.assign(new Error('Agent execution timed out'), { code: 'ETIMEDOUT', transient: true })), timeoutMs);
+    if (signal) {
+      cancelListener = () => reject(Object.assign(new Error('Workflow cancelled'), { code: 'CANCELLED' }));
+      signal.addEventListener('abort', cancelListener, { once: true });
+    }
+  });
+  try {
+    return await Promise.race([promise, timeout]);
+  } finally {
+    clearTimeout(timer);
+    if (signal && cancelListener) signal.removeEventListener('abort', cancelListener);
+  }
+}
+
 export function validateAgentOutput(response, agent) {
   const errors = [];
   if (!response || typeof response !== 'object') errors.push('agent response must be an object');
@@ -47,6 +96,27 @@ export function consolidateResults(results) {
 }
 
 async function executeTask(task, agent, executor, options) {
+  const memoryStore = options.memoryStore || null;
+  const workflowId = task.metadata?.workflowId || task.metadata?.storyId || 'default';
+  const checkpoint = memoryStore
+    ? memoryStore.getCheckpoint({ workflowId, taskId: task.id, agentId: agent.id })
+    : null;
+  const idempotencyKey = options.idempotencyKey ? String(options.idempotencyKey) : null;
+  const reuseCheckpoint = checkpoint?.content?.status === 'completed'
+    && (options.resume === true
+      || (idempotencyKey && checkpoint.content.idempotencyKey === idempotencyKey));
+  if (reuseCheckpoint) {
+    return {
+      taskId: task.id,
+      agentId: agent.id,
+      status: 'completed',
+      response: checkpoint.content.response,
+      resumed: true,
+    };
+  }
+  if (options.signal?.aborted) {
+    return { taskId: task.id, agentId: agent.id, status: 'cancelled', error: 'workflow cancelled' };
+  }
   const approvedIds = new Set(options.approvedAgentIds || []);
   if (agent.humanApprovalRequired && !approvedIds.has(agent.id)) {
     if (options.memoryStore) {
@@ -81,7 +151,6 @@ async function executeTask(task, agent, executor, options) {
     }
     return { taskId: task.id, agentId: agent.id, status: 'failed', error: 'no executor adapter configured' };
   }
-  const memoryStore = options.memoryStore || null;
   const communication = options.communication || null;
   const context = memoryStore?.buildContext({
     projectId: task.metadata?.projectId,
@@ -91,7 +160,6 @@ async function executeTask(task, agent, executor, options) {
     taskId: task.id,
     agentId: agent.id,
   }) || null;
-  const workflowId = task.metadata?.workflowId || task.metadata?.storyId || 'default';
   const requestMessage = createAgentMessage({
     type: 'request',
     workflowId,
@@ -107,17 +175,62 @@ async function executeTask(task, agent, executor, options) {
   if (!messageValidation.valid) {
     return { taskId: task.id, agentId: agent.id, status: 'failed', error: `invalid communication envelope: ${messageValidation.errors.join('; ')}` };
   }
-  const retries = Number.isInteger(options.retries) ? options.retries : 0;
+  const retries = Number.isInteger(options.retries) && options.retries >= 0 ? options.retries : 0;
+  const retryDelayMs = Number.isInteger(options.retryDelayMs) && options.retryDelayMs >= 0 ? options.retryDelayMs : 100;
+  const backoffMultiplier = Number.isFinite(options.backoffMultiplier) && options.backoffMultiplier >= 1
+    ? options.backoffMultiplier
+    : 2;
+  const timeoutMs = Number.isInteger(options.timeoutMs) && options.timeoutMs > 0 ? options.timeoutMs : 30000;
   let lastError = null;
+  let lastClassification = 'permanent';
+  if (typeof options.healthCheck === 'function') {
+    try {
+      await withTimeout(Promise.resolve(options.healthCheck({ task, agent })), timeoutMs, options.signal);
+    } catch (error) {
+      lastError = error instanceof Error ? error.message : String(error);
+      if (memoryStore) {
+        memoryStore.recordCheckpoint({
+          workflowId,
+          storyId: task.metadata?.storyId,
+          taskId: task.id,
+          agentId: agent.id,
+          status: 'failed',
+          summary: `Agent health check failed: ${lastError}`,
+          content: { status: 'failed', error: lastError, kind: 'health_check' },
+        });
+      }
+      return { taskId: task.id, agentId: agent.id, status: 'failed', error: lastError, kind: 'health_check' };
+    }
+  }
   for (let attempt = 0; attempt <= retries; attempt += 1) {
+    if (options.signal?.aborted) {
+      return { taskId: task.id, agentId: agent.id, status: 'cancelled', error: 'workflow cancelled' };
+    }
+    if (memoryStore) {
+      memoryStore.recordCheckpoint({
+        workflowId,
+        storyId: task.metadata?.storyId,
+        taskId: task.id,
+        agentId: agent.id,
+        status: 'running',
+        attempt,
+        summary: `Executing ${task.id} with ${agent.id}, attempt ${attempt + 1}`,
+        content: { status: 'running', attempt },
+      });
+    }
     try {
       const runningMessage = { ...requestMessage, status: 'running', messageId: requestMessage.messageId };
-      const response = await executor({ task, agent, attempt, context, message: runningMessage, communication });
+      const response = await withTimeout(
+        Promise.resolve(executor({ task, agent, attempt, context, message: runningMessage, communication })),
+        timeoutMs,
+        options.signal,
+      );
       const agentContract = options.agents?.find((item) => (item['contract-id'] || item.id) === agent.id);
       const validation = validateAgentOutput(response, agentContract);
       if (!validation.valid) {
         lastError = `invalid agent output: ${validation.errors.join('; ')}`;
-        continue;
+        lastClassification = 'permanent';
+        break;
       }
       if (memoryStore) {
         memoryStore.recordExecution({
@@ -129,6 +242,21 @@ async function executeTask(task, agent, executor, options) {
           summary: summarizeValue(response),
           content: { status: 'completed', attempt },
         });
+        memoryStore.recordCheckpoint({
+          workflowId,
+          storyId: task.metadata?.storyId,
+          taskId: task.id,
+          agentId: agent.id,
+          status: 'completed',
+          attempt,
+          summary: summarizeValue(response),
+          content: {
+            status: 'completed',
+            attempt,
+            response,
+            idempotencyKey: idempotencyKey || null,
+          },
+        });
       }
       const structured = createStructuredResponse(runningMessage, {
         status: 'completed',
@@ -137,6 +265,23 @@ async function executeTask(task, agent, executor, options) {
       return { taskId: task.id, agentId: agent.id, status: 'completed', response, message: structured };
     } catch (error) {
       lastError = error instanceof Error ? error.message : String(error);
+      lastClassification = classifyFailure(error);
+      if (lastClassification === 'permanent') break;
+      if (memoryStore) {
+        memoryStore.recordCheckpoint({
+          workflowId,
+          storyId: task.metadata?.storyId,
+          taskId: task.id,
+          agentId: agent.id,
+          status: 'failed',
+          attempt,
+          summary: summarizeValue(lastError),
+          content: { status: 'failed', attempt, error: lastError, classification: lastClassification },
+        });
+      }
+      if (attempt < retries) {
+        await sleep(retryDelayMs * (backoffMultiplier ** attempt));
+      }
     }
   }
   if (memoryStore) {
@@ -149,28 +294,69 @@ async function executeTask(task, agent, executor, options) {
       summary: summarizeValue(lastError || 'unknown agent failure'),
       content: { status: 'failed', error: lastError || 'unknown agent failure' },
     });
+    memoryStore.recordCheckpoint({
+      workflowId,
+      storyId: task.metadata?.storyId,
+      taskId: task.id,
+      agentId: agent.id,
+      status: 'failed',
+      summary: summarizeValue(lastError || 'unknown agent failure'),
+      content: {
+        status: 'failed',
+        error: lastError || 'unknown agent failure',
+        classification: lastClassification,
+      },
+    });
   }
   return { taskId: task.id, agentId: agent.id, status: 'failed', error: lastError || 'unknown agent failure' };
 }
 
 export async function executeSchedule(schedule, options = {}) {
   const results = [];
+  const failedTaskIds = new Set();
   for (const wave of schedule.waves) {
+    if (options.signal?.aborted) {
+      for (const task of wave) {
+        for (const agent of task.agents) {
+          results.push({ taskId: task.id, agentId: agent.id, status: 'cancelled', error: 'workflow cancelled' });
+        }
+        if (!task.agents.length) results.push({ taskId: task.id, status: 'cancelled', error: 'workflow cancelled' });
+      }
+      continue;
+    }
     const waveResults = [];
     if (schedule.mode === 'sequential') {
       for (const task of wave) {
+        const blockedDependency = (task.dependencies || []).find((id) => failedTaskIds.has(id));
+        if (blockedDependency) {
+          const blocked = { taskId: task.id, status: 'blocked', error: `dependency "${blockedDependency}" failed` };
+          waveResults.push(blocked);
+          failedTaskIds.add(task.id);
+          continue;
+        }
         const taskResults = [];
         for (const agent of task.agents) {
           taskResults.push(await executeTask(task, agent, options.executor, options));
         }
         if (!taskResults.length) taskResults.push({ taskId: task.id, status: 'failed', error: 'no eligible agent selected' });
         waveResults.push(...taskResults);
+        if (taskResults.some((result) => result.status !== 'completed')) failedTaskIds.add(task.id);
       }
     } else {
-      const pending = wave.flatMap((task) => task.agents.length
-        ? task.agents.map((agent) => executeTask(task, agent, options.executor, options))
-        : [Promise.resolve({ taskId: task.id, status: 'failed', error: 'no eligible agent selected' })]);
+      const pending = wave.flatMap((task) => {
+        const blockedDependency = (task.dependencies || []).find((id) => failedTaskIds.has(id));
+        if (blockedDependency) {
+          failedTaskIds.add(task.id);
+          return [Promise.resolve({ taskId: task.id, status: 'blocked', error: `dependency "${blockedDependency}" failed` })];
+        }
+        return task.agents.length
+          ? task.agents.map((agent) => executeTask(task, agent, options.executor, options))
+          : [Promise.resolve({ taskId: task.id, status: 'failed', error: 'no eligible agent selected' })];
+      });
       waveResults.push(...await Promise.all(pending));
+      for (const result of waveResults) {
+        if (result.status !== 'completed') failedTaskIds.add(result.taskId);
+      }
     }
     results.push(...waveResults);
   }

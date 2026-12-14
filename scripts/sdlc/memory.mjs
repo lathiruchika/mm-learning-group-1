@@ -186,6 +186,37 @@ export class MemoryStore {
     });
   }
 
+  recordCheckpoint(input) {
+    const namespace = input.workflowId || input.storyId || 'default';
+    const taskId = String(input.taskId || 'workflow');
+    const agentId = String(input.agentId || 'orchestrator');
+    return this.put({
+      scope: 'workflow',
+      namespace,
+      key: `checkpoint:${taskId}:${agentId}`,
+      summary: input.summary || `${taskId}:${agentId}:${input.status || 'running'}`,
+      content: input.content || { status: input.status || 'running' },
+      tags: ['checkpoint', 'workflow', ...(input.tags || [])],
+      source: input.source || 'orchestrator',
+      ttlSeconds: Number.isInteger(input.ttlSeconds) ? input.ttlSeconds : 30 * 24 * 60 * 60,
+      metadata: {
+        workflowId: input.workflowId || null,
+        storyId: input.storyId || null,
+        taskId,
+        agentId,
+        status: input.status || 'running',
+        attempt: Number.isInteger(input.attempt) ? input.attempt : 0,
+      },
+    });
+  }
+
+  getCheckpoint(options = {}) {
+    const namespace = options.workflowId || options.storyId || 'default';
+    const taskId = String(options.taskId || 'workflow');
+    const agentId = String(options.agentId || 'orchestrator');
+    return this.get('workflow', { namespace, key: `checkpoint:${taskId}:${agentId}` })[0] || null;
+  }
+
   buildContext(options = {}) {
     const projectId = options.projectId || path.basename(process.cwd());
     const userId = options.userId || process.env.SDLC_USER_ID || process.env.USERNAME || 'default';

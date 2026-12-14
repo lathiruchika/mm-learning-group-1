@@ -21,6 +21,12 @@
     "build": "npm run build",
     "audit": "npm audit"
   },
+  "orchestratorReliability": {
+    "retries": 5,
+    "retryDelayMs": 100,
+    "backoffMultiplier": 2,
+    "timeoutMs": 30000
+  },
   "integrations": {
     "jira": {
       "provider": "atlassian",

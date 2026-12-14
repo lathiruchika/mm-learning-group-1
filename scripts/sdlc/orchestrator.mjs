@@ -49,6 +49,11 @@ export class AgentOrchestrator {
       config: options.config,
       mcp: options.mcp,
     });
+    this.reliability = options.reliability
+      || options.config?.orchestratorReliability
+      || this.communication.config?.orchestratorReliability
+      || {};
+    this.activeController = null;
   }
 
   discover() { return discoverAgents(); }
@@ -59,12 +64,24 @@ export class AgentOrchestrator {
   plan(request, options = {}) { return createExecutionPlan(request, this.registry, options); }
   schedule(plan, options = {}) { return scheduleTasks(plan, this.registry, options); }
   async execute(schedule, options = {}) {
+    this.activeController = options.signal ? null : new AbortController();
+    const signal = options.signal || this.activeController?.signal;
     return executeSchedule(schedule, {
       ...options,
+      retries: options.retries ?? this.reliability.retries,
+      retryDelayMs: options.retryDelayMs ?? this.reliability.retryDelayMs,
+      backoffMultiplier: options.backoffMultiplier ?? this.reliability.backoffMultiplier,
+      timeoutMs: options.timeoutMs ?? this.reliability.timeoutMs,
+      signal,
       agents: this.registry,
       memoryStore: options.memoryStore || this.memory,
       communication: options.communication || this.communication,
     });
+  }
+  cancel() {
+    if (!this.activeController) return false;
+    this.activeController.abort();
+    return true;
   }
   async orchestrate(request, options = {}) {
     const plan = this.plan(request, options);
