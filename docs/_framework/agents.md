@@ -4,6 +4,39 @@ All agents follow `.github/instructions/sdlc-workflow.instructions.md`. Inputs
 and gates are controlled by `.github/sdlc.config.json`. "Sub-agent" delegation
 is a Copilot execution mechanism; it does not create a second workflow.
 
+## Standardized embedded agent contract
+
+The contract for every agent is embedded in `.github/agents/*.agent.md`
+frontmatter. The contract has:
+
+1. **Unique agent ID** (`id`) and stable display `name`
+2. **Description** and business capabilities
+3. **Input and output JSON schemas**
+4. **Configuration**, including write scope and human approval requirements
+5. **Lifecycle**, including initialization, execution, completion, error, and stop states
+6. **Execution method** and agent entrypoint
+7. **Error handling** strategy and fallback
+8. **Health status** and a validation probe
+
+The reusable template is [agent-contract.md](../_template/agent-contract.md).
+Copy it to a new `.github/agents/<name>.agent.md` file and replace the template
+values. No JavaScript implementation, `.github/sdlc.config.json` entry, or
+existing agent change is required.
+
+`.github/agents/*.agent.md` files remain responsible for their individual
+business prompts and handoffs. Reusable framework behavior is implemented in
+`scripts/sdlc/agent-contract.mjs`:
+
+- `loadEmbeddedAgentContracts` discovers contract frontmatter.
+- `validateEmbeddedAgentContracts` detects missing fields and duplicate IDs/names.
+- `getEmbeddedAgentHealth` resolves health metadata by ID or name.
+
+To add a new agent, copy `docs/_template/agent-contract.md` into one
+`.github/agents/<name>.agent.md` implementation. Existing agents and their
+business logic do not need modification. `npm run -s sdlc -- validate`,
+`agents [--json]`, and `agent-health [ID or name]` provide inventory and
+health views.
+
 ## Orchestrator
 
 - **File:** `.github/agents/sdlc-orchestrator.agent.md`

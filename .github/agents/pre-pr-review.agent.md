@@ -1,6 +1,16 @@
 ---
 description: "Step 6 — Use before creating a PR to perform a structured, read-only code review against docs/<STORY-ID>/requirements.md and the Step 6 checklist: correctness, security, error handling, test coverage, clarity, DRY, and dependency safety. Saves the report to docs/<STORY-ID>/review.md."
 name: "Github Pre-PR Review Analyst"
+contract-id: "sdlc.review"
+capabilities: ["review.correctness", "review.security", "review.test-coverage"]
+input-schema: {"type":"object","properties":{"storyId":{"type":"string"}},"required":["storyId"]}
+output-schema: {"type":"object","properties":{"document":{"type":"string"},"status":{"type":"string"}},"required":["document","status"]}
+configuration: {"kind":"step","step":"review","writeScope":["docs/*/review.md"],"humanApprovalRequired":true}
+lifecycle: {"initial":"created","states":["created","initialized","ready","executing","completed","error","stopped"]}
+execution: {"method":"copilot-agent","entrypoint":"agent markdown"}
+error-handling: {"strategy":"ask","fallback":"Keep unresolved findings visible and do not imply completion"}
+health-status: "healthy"
+health-probe: "validate"
 tools: [read, search, execute, edit]
 argument-hint: "Story ID, e.g. 'Review the implementation for EPMCDMETST-70633'"
 hooks:

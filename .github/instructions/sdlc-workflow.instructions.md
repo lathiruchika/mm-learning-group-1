@@ -28,6 +28,24 @@ by `docs/_template/` — follow the template's headings exactly.
 
 The **SDLC Orchestrator** agent reports status and routes to the right step.
 
+## Standardized agent contract
+
+Every custom agent in `.github/agents/` is self-contained. Its frontmatter
+defines the contract, including unique ID, name, description, capabilities,
+input/output schemas, configuration and write scope, lifecycle, execution
+method, error strategy, fallback, and health probe.
+
+The Markdown body retains the agent's individual business instructions and
+handoffs. Project-specific agent discovery should follow `.github/agents/`,
+not a separate agent registry.
+
+- Resolve the contract through `npm run -s sdlc -- agents [--json]`.
+- Report health through `npm run -s sdlc -- agent-health [ID or name]`.
+- New agents must add both a contract entry and an agent Markdown file.
+- Use `docs/_template/agent-contract.md` when creating a new agent.
+- `npm run -s sdlc -- validate` rejects missing contract fields and duplicate
+  IDs or names.
+
 ## State and gates (`npm run -s sdlc -- <command>`)
 
 `docs/<STORY-ID>/state.json` is the source of truth for status and approvals.

@@ -11,11 +11,12 @@ const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '.
 // Runs the CLI against a disposable copy of the framework so tests never touch real stories.
 function sandbox() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sdlc-'));
-  for (const p of ['.github/sdlc.config.json', 'scripts/sdlc/lib.mjs', 'scripts/sdlc/sdlc.mjs', 'package.json']) {
+  for (const p of ['.github/sdlc.config.json', 'scripts/sdlc/lib.mjs', 'scripts/sdlc/agent-contract.mjs', 'scripts/sdlc/sdlc.mjs', 'package.json']) {
     fs.mkdirSync(path.join(dir, path.dirname(p)), { recursive: true });
     fs.copyFileSync(path.join(repo, p), path.join(dir, p));
   }
   fs.cpSync(path.join(repo, 'docs/_template'), path.join(dir, 'docs/_template'), { recursive: true });
+  fs.cpSync(path.join(repo, '.github/agents'), path.join(dir, '.github/agents'), { recursive: true });
   fs.mkdirSync(path.join(dir, 'src'));
   fs.writeFileSync(path.join(dir, 'src/a.js'), 'export const a = 1;\n');
   const cli = (...args) => spawnSync(process.execPath, [path.join(dir, 'scripts/sdlc/sdlc.mjs'), ...args], { cwd: dir, encoding: 'utf8' });
@@ -126,4 +127,21 @@ test('lists centralized integrations and records source evidence', () => {
   assert.equal(state.sources[0].integration, 'github');
   assert.equal(state.sources[0].ref, 'acme/repo#12');
   assert.equal(sb.cli('record-source', id, 'unknown', '--url', 'https://example').status, 1);
+});
+
+test('lists standardized agent contracts and health', () => {
+  const sb = sandbox();
+  const contracts = sb.cli('agents', '--json');
+  assert.equal(contracts.status, 0);
+  const listed = JSON.parse(contracts.stdout);
+  assert.equal(listed.length, 9);
+  assert.equal(new Set(listed.map((agent) => agent['contract-id'])).size, 9);
+  assert.ok(listed.every((agent) => JSON.parse(agent.capabilities).length));
+  assert.ok(listed.every((agent) => JSON.parse(agent['input-schema']).type === 'object'));
+  assert.ok(listed.every((agent) => JSON.parse(agent['output-schema']).type === 'object'));
+  assert.ok(listed.every((agent) => JSON.parse(agent.lifecycle).states));
+
+  const health = sb.cli('agent-health', 'sdlc.implementation');
+  assert.equal(health.status, 0);
+  assert.equal(JSON.parse(health.stdout).status, 'healthy');
 });

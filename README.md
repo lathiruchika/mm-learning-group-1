@@ -201,6 +201,19 @@ npm run -s sdlc -- drift EPMCDMETST-70633
 npm run -s sdlc -- validate --strict
 ```
 
+Standardized agent contracts are registered in
+`.github/sdlc.config.json`. Inspect them and their health metadata with:
+
+```powershell
+npm run -s sdlc -- agents
+npm run -s sdlc -- agents --json
+npm run -s sdlc -- agent-health sdlc.implementation
+```
+
+Each agent is self-contained: contract metadata and VS Code discovery fields
+live together in `.github/agents/*.agent.md`. Use
+`docs/_template/agent-contract.md` for new agents.
+
 Use `/sync-docs` or the `documentation-sync` skill to resolve approved-document
 drift.
 

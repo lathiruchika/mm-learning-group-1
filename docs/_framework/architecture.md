@@ -119,6 +119,19 @@ Each agent owns one document and a narrow write scope enforced by frontmatter
 and the pre-tool guard. Agents execute gates, draft documents, ask for approval,
 and invoke validation commands.
 
+### Standardized agent contract
+
+Every orchestrator or step agent embeds a unique ID, name, description,
+capabilities, JSON input/output schemas, configuration, lifecycle, execution
+method, error strategy, and health probe in its Markdown frontmatter. Markdown
+agent implementations retain their business prompts and write scopes and are
+discovered directly by `loadEmbeddedAgentContracts`.
+
+No JavaScript base implementation or central agent registry is required.
+Adding a new agent requires its own Markdown file based on
+`docs/_template/agent-contract.md`; existing implementations do not need to
+change.
+
 ### SDLC CLI and library
 
 `scripts/sdlc/sdlc.mjs` parses commands and maintains state. `lib.mjs` loads the

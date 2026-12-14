@@ -1,6 +1,16 @@
 ---
 description: "Step 8 — Use to create the pull request with Agent Mode: generate the PR description (Summary, Changes Made, Test Evidence, Known Limitations, Reviewer Checklist) and changelog entry, open the PR after human approval, and capture lessons learned."
 name: "Github PR Creation Agent"
+contract-id: "sdlc.pr"
+capabilities: ["pr.draft", "pr.changelog", "pr.create"]
+input-schema: {"type":"object","properties":{"storyId":{"type":"string"}},"required":["storyId"]}
+output-schema: {"type":"object","properties":{"document":{"type":"string"},"url":{"type":"string"},"status":{"type":"string"}},"required":["document","status"]}
+configuration: {"kind":"step","step":"pr","writeScope":["docs/*/pr-description.md","CHANGELOG.md","docs/_knowledge/*.md"],"humanApprovalRequired":true}
+lifecycle: {"initial":"created","states":["created","initialized","ready","executing","completed","error","stopped"]}
+execution: {"method":"copilot-agent","entrypoint":"agent markdown"}
+error-handling: {"strategy":"block","fallback":"Stop on missing approval or GitHub authentication and record the exact blocker"}
+health-status: "healthy"
+health-probe: "validate"
 tools: [read, search, edit, execute, github/*]
 argument-hint: "Story ID, e.g. 'Create the PR for EPMCDMETST-70633'"
 hooks:

@@ -2,6 +2,11 @@
 // SDLC workflow CLI: story state, approval gates, staleness, drift, and framework validation.
 import fs from 'node:fs';
 import {
+  getEmbeddedAgentHealth,
+  loadEmbeddedAgentContracts,
+  validateEmbeddedAgentContracts,
+} from './agent-contract.mjs';
+import {
   PLACEHOLDER, STATUSES, abs, codeHash, docHash, docPath, evaluate, exists, gate, listStories,
   loadConfig, loadState, nextStep, now, parseFrontmatter, readText, saveState, setStatusLine,
   stepById, storyDir,
@@ -218,6 +223,37 @@ const commands = {
     }
   },
 
+  agents() {
+    const contracts = loadEmbeddedAgentContracts().map((entry) => entry.frontmatter).filter(Boolean);
+    if (flags.json) {
+      console.log(JSON.stringify(contracts, null, 2));
+      return;
+    }
+    for (const contract of contracts) {
+      console.log(`${contract['contract-id']} | ${contract.name}`);
+      console.log(`  description: ${contract.description}`);
+      console.log(`  capabilities: ${contract.capabilities}`);
+      console.log(`  lifecycle: ${contract.lifecycle}`);
+      console.log(`  execution: ${contract.execution}`);
+      console.log(`  health: ${contract['health-status']}`);
+    }
+  },
+
+  'agent-health'() {
+    const [name] = positional;
+    if (!name) {
+      const health = Object.fromEntries(loadEmbeddedAgentContracts()
+        .map((entry) => entry.frontmatter)
+        .filter(Boolean)
+        .map((contract) => [contract['contract-id'], getEmbeddedAgentHealth(contract['contract-id'])]));
+      console.log(JSON.stringify(health, null, 2));
+      return;
+    }
+    const health = getEmbeddedAgentHealth(name);
+    if (!health) fail(`unknown agent "${name}"`);
+    console.log(JSON.stringify(health, null, 2));
+  },
+
   'record-source'() {
     const [id, source] = positional;
     const state = requireStory(id);
@@ -273,13 +309,17 @@ const commands = {
   validate() {
     const errors = [];
     const warnings = [];
+    errors.push(...validateEmbeddedAgentContracts());
     const agentsDir = '.github/agents';
     const agents = new Map();
     for (const f of fs.readdirSync(abs(agentsDir)).filter((n) => n.endsWith('.agent.md'))) {
       const fm = parseFrontmatter(readText(`${agentsDir}/${f}`));
       if (!fm?.name || !fm?.description) errors.push(`${agentsDir}/${f}: frontmatter needs name and description`);
-      else if (agents.has(fm.name)) errors.push(`${agentsDir}/${f}: duplicate agent name "${fm.name}"`);
-      else agents.set(fm.name, f);
+      else {
+        if (!fm['contract-id']) errors.push(`${agentsDir}/${f}: frontmatter needs contract-id`);
+        if (agents.has(fm.name)) errors.push(`${agentsDir}/${f}: duplicate agent name "${fm.name}"`);
+        else agents.set(fm.name, f);
+      }
     }
     const ids = new Set();
     for (const step of cfg.steps) {
@@ -392,6 +432,8 @@ const commands = {
   record-pr <ID> --url <url> [--branch b] Record the created pull request
   integrations [--json]                   List centralized Jira, Confluence, GitHub, and Playwright integration metadata
   record-source <ID> <integration>        Record an external source; use --url or --ref and optional --step/--title
+  agents [--json]                         List standardized agent contracts
+  agent-health [ID or name] [--json]      Report registered agent health metadata
   drift [ID] [--strict]                   Find doc claims that no longer match the repository
   validate [--strict]                     Validate config, agents, prompts, skills, hooks, and stories
 Steps: ${cfg.steps.map((s) => s.id).join(', ')}`);

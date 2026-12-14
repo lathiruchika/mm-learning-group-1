@@ -1,6 +1,16 @@
 ---
 description: "Step 7 — Use for verification: run unit and integration checks, use Playwright for browser workflows, check approved documentation quality, traceability, and drift, report unverified or blocked requirements, and save docs/<STORY-ID>/verification.md."
 name: "Github Verification Agent"
+contract-id: "sdlc.verification"
+capabilities: ["verification.test", "verification.drift", "verification.traceability"]
+input-schema: {"type":"object","properties":{"storyId":{"type":"string"}},"required":["storyId"]}
+output-schema: {"type":"object","properties":{"document":{"type":"string"},"status":{"type":"string"}},"required":["document","status"]}
+configuration: {"kind":"step","step":"verification","writeScope":["docs/*/verification.md"],"humanApprovalRequired":true}
+lifecycle: {"initial":"created","states":["created","initialized","ready","executing","completed","error","stopped"]}
+execution: {"method":"copilot-agent","entrypoint":"agent markdown"}
+error-handling: {"strategy":"fail","fallback":"Record partially verified or blocked status with exact evidence"}
+health-status: "healthy"
+health-probe: "validate"
 tools: [read, search, edit, execute, playwright/*, github/*]
 argument-hint: "Story ID, e.g. 'Verify EPMCDMETST-70633'"
 hooks:

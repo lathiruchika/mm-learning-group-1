@@ -1,6 +1,16 @@
 ---
 description: "Step 2 — Use when designing or documenting a high-level system architecture from docs/<STORY-ID>/requirements.md, including component diagrams, technology choices, responsibilities, data flow, and architecture.md."
 name: "Github Architecture Analyst"
+contract-id: "sdlc.architecture"
+capabilities: ["architecture.propose", "architecture.document"]
+input-schema: {"type":"object","properties":{"storyId":{"type":"string"}},"required":["storyId"]}
+output-schema: {"type":"object","properties":{"document":{"type":"string"},"status":{"type":"string"}},"required":["document","status"]}
+configuration: {"kind":"step","step":"architecture","writeScope":["docs/*/architecture.md"],"humanApprovalRequired":true}
+lifecycle: {"initial":"created","states":["created","initialized","ready","executing","completed","error","stopped"]}
+execution: {"method":"copilot-agent","entrypoint":"agent markdown"}
+error-handling: {"strategy":"ask","fallback":"Report gate or evidence blockers and stop"}
+health-status: "healthy"
+health-probe: "validate"
 tools: [read, search, edit, execute, web, jira/*]
 argument-hint: "Story ID, e.g. 'Create the architecture for EPMCDMETST-70633'"
 hooks:

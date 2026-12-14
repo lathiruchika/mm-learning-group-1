@@ -79,6 +79,23 @@ steps stale. Reapproval must occur in order.
 | MCP unavailable | Blocked in the owning step | Use documented fallback or ask for pasted evidence |
 | Human approval rejected | Stay in draft/in_progress | Revise and show again |
 
+## Agent lifecycle contract
+
+In addition to story workflow states, each self-contained agent declares the
+agent lifecycle `created → initialized → ready → executing → completed` or
+`executing → error`, with `stopped` as an explicit terminal action.
+
+The lifecycle is metadata in the agent frontmatter, not a JavaScript base-class
+requirement. The CLI validates the declaration and reports health:
+
+- `healthy`: initialized, ready, or completed
+- `degraded`: executing or stopped
+- `unhealthy`: execution error or missing contract
+
+Story lifecycle failures and agent execution failures are separate: story
+failures are recorded through the SDLC CLI, while agent execution failures are
+represented by the standardized error result or thrown contract error.
+
 ## Completion
 
 Completion means all eight effective step statuses are approved. The status

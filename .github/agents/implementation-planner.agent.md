@@ -1,6 +1,16 @@
 ---
 description: "Step 4 — Use when breaking approved docs/<STORY-ID>/architecture.md into a prioritized, dependency-ordered implementation plan in impl-plan.md, including blocked tasks, prerequisites, and validation."
 name: "Github Implementation Planner"
+contract-id: "sdlc.impl-plan"
+capabilities: ["plan.decompose", "plan.prioritize", "plan.validate"]
+input-schema: {"type":"object","properties":{"storyId":{"type":"string"}},"required":["storyId"]}
+output-schema: {"type":"object","properties":{"document":{"type":"string"},"status":{"type":"string"}},"required":["document","status"]}
+configuration: {"kind":"step","step":"impl-plan","writeScope":["docs/*/impl-plan.md"],"humanApprovalRequired":true}
+lifecycle: {"initial":"created","states":["created","initialized","ready","executing","completed","error","stopped"]}
+execution: {"method":"copilot-agent","entrypoint":"agent markdown"}
+error-handling: {"strategy":"block","fallback":"Mark missing prerequisites or external dependencies as blocked"}
+health-status: "healthy"
+health-probe: "validate"
 tools: [read, search, edit, execute]
 argument-hint: "Story ID, e.g. 'Plan the implementation for EPMCDMETST-70633'"
 hooks:

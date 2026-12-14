@@ -1,6 +1,16 @@
 ---
 description: "Step 5 — Use to implement approved tasks from docs/<STORY-ID>/impl-plan.md against approved requirements, architecture, and design review, with human approval before production edits, focused validation after each task, and an implementation log."
 name: "Github Implementation Agent"
+contract-id: "sdlc.implementation"
+capabilities: ["code.implement", "code.validate", "implementation.log"]
+input-schema: {"type":"object","properties":{"storyId":{"type":"string"},"taskId":{"type":"string"}},"required":["storyId"]}
+output-schema: {"type":"object","properties":{"changedFiles":{"type":"array","items":{"type":"string"}},"document":{"type":"string"},"status":{"type":"string"}},"required":["changedFiles","document","status"]}
+configuration: {"kind":"step","step":"implementation","writeScope":["src/**","test/**","e2e/**","docs/*/implementation-log.md"],"humanApprovalRequired":true}
+lifecycle: {"initial":"created","states":["created","initialized","ready","executing","completed","error","stopped"]}
+execution: {"method":"copilot-agent","entrypoint":"agent markdown"}
+error-handling: {"strategy":"fail","fallback":"Set implementation to failed or blocked and record the exact command and result"}
+health-status: "healthy"
+health-probe: "validate"
 tools: [read, search, edit, execute]
 argument-hint: "Story ID, e.g. 'Implement the next task for EPMCDMETST-70633'"
 hooks:

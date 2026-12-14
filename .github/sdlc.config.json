@@ -29,8 +29,14 @@
       "auth": "jira-pat",
       "readOnly": true,
       "fallback": "Ask the user to paste Jira Summary, Description, Acceptance Criteria, and comments; for Epics, also paste every direct child subtask/issue key, summary, description, status, comments, and acceptance criteria.",
-      "allowedSteps": ["requirements"],
-      "operations": ["issue.get", "issue.search", "issue.comments"]
+      "allowedSteps": [
+        "requirements"
+      ],
+      "operations": [
+        "issue.get",
+        "issue.search",
+        "issue.comments"
+      ]
     },
     "confluence": {
       "provider": "atlassian",
@@ -39,8 +45,15 @@
       "auth": "confluence-url, confluence-username, confluence-pat",
       "readOnly": true,
       "fallback": "Ask the user to export or paste the relevant Confluence page.",
-      "allowedSteps": ["requirements", "architecture"],
-      "operations": ["page.get", "page.search", "page.children"]
+      "allowedSteps": [
+        "requirements",
+        "architecture"
+      ],
+      "operations": [
+        "page.get",
+        "page.search",
+        "page.children"
+      ]
     },
     "github": {
       "provider": "github",
@@ -49,8 +62,21 @@
       "auth": "GitHub Copilot OAuth or gh CLI",
       "readOnly": false,
       "fallback": "Use the documented gh CLI commands.",
-      "allowedSteps": ["implementation", "review", "verification", "pr"],
-      "operations": ["repo.read", "issue.read", "pr.read", "pr.create", "commit.read", "check.read", "workflow.read"]
+      "allowedSteps": [
+        "implementation",
+        "review",
+        "verification",
+        "pr"
+      ],
+      "operations": [
+        "repo.read",
+        "issue.read",
+        "pr.read",
+        "pr.create",
+        "commit.read",
+        "check.read",
+        "workflow.read"
+      ]
     },
     "playwright": {
       "provider": "playwright",
@@ -59,47 +85,192 @@
       "auth": "none",
       "readOnly": false,
       "fallback": "Run npm run test:e2e and label API-route mocks as mocked.",
-      "allowedSteps": ["implementation", "verification"],
-      "operations": ["browser.navigate", "browser.snapshot", "browser.click", "browser.type", "browser.evaluate", "test.run"]
+      "allowedSteps": [
+        "implementation",
+        "verification"
+      ],
+      "operations": [
+        "browser.navigate",
+        "browser.snapshot",
+        "browser.click",
+        "browser.type",
+        "browser.evaluate",
+        "test.run"
+      ]
     }
   },
-  "codePaths": ["src", "test", "e2e", "package.json", "index.html", "vite.config.js", "vitest.config.js", "playwright.config.js"],
+  "codePaths": [
+    "src",
+    "test",
+    "e2e",
+    "package.json",
+    "index.html",
+    "vite.config.js",
+    "vitest.config.js",
+    "playwright.config.js"
+  ],
   "orchestrator": "SDLC Orchestrator",
   "steps": [
-    { "id": "requirements", "order": 1, "agent": "Github Requirements Analyst", "doc": "requirements.md", "inputs": [] },
-    { "id": "architecture", "order": 2, "agent": "Github Architecture Analyst", "doc": "architecture.md", "inputs": ["requirements"] },
-    { "id": "design-review", "order": 3, "agent": "Github Design Review Analyst", "doc": "design-review.md", "inputs": ["requirements", "architecture"] },
-    { "id": "impl-plan", "order": 4, "agent": "Github Implementation Planner", "doc": "impl-plan.md", "inputs": ["requirements", "architecture", "design-review"] },
-    { "id": "implementation", "order": 5, "agent": "Github Implementation Agent", "doc": "implementation-log.md", "inputs": ["impl-plan"], "trackCode": true },
-    { "id": "review", "order": 6, "agent": "Github Pre-PR Review Analyst", "doc": "review.md", "inputs": ["requirements", "implementation"], "trackCode": true },
-    { "id": "verification", "order": 7, "agent": "Github Verification Agent", "doc": "verification.md", "inputs": ["requirements", "architecture", "design-review", "impl-plan", "implementation", "review"], "trackCode": true },
-    { "id": "pr", "order": 8, "agent": "Github PR Creation Agent", "doc": "pr-description.md", "inputs": ["review", "verification"], "trackCode": true }
+    {
+      "id": "requirements",
+      "order": 1,
+      "agent": "Github Requirements Analyst",
+      "doc": "requirements.md",
+      "inputs": []
+    },
+    {
+      "id": "architecture",
+      "order": 2,
+      "agent": "Github Architecture Analyst",
+      "doc": "architecture.md",
+      "inputs": [
+        "requirements"
+      ]
+    },
+    {
+      "id": "design-review",
+      "order": 3,
+      "agent": "Github Design Review Analyst",
+      "doc": "design-review.md",
+      "inputs": [
+        "requirements",
+        "architecture"
+      ]
+    },
+    {
+      "id": "impl-plan",
+      "order": 4,
+      "agent": "Github Implementation Planner",
+      "doc": "impl-plan.md",
+      "inputs": [
+        "requirements",
+        "architecture",
+        "design-review"
+      ]
+    },
+    {
+      "id": "implementation",
+      "order": 5,
+      "agent": "Github Implementation Agent",
+      "doc": "implementation-log.md",
+      "inputs": [
+        "impl-plan"
+      ],
+      "trackCode": true
+    },
+    {
+      "id": "review",
+      "order": 6,
+      "agent": "Github Pre-PR Review Analyst",
+      "doc": "review.md",
+      "inputs": [
+        "requirements",
+        "implementation"
+      ],
+      "trackCode": true
+    },
+    {
+      "id": "verification",
+      "order": 7,
+      "agent": "Github Verification Agent",
+      "doc": "verification.md",
+      "inputs": [
+        "requirements",
+        "architecture",
+        "design-review",
+        "impl-plan",
+        "implementation",
+        "review"
+      ],
+      "trackCode": true
+    },
+    {
+      "id": "pr",
+      "order": 8,
+      "agent": "Github PR Creation Agent",
+      "doc": "pr-description.md",
+      "inputs": [
+        "review",
+        "verification"
+      ],
+      "trackCode": true
+    }
   ],
   "drift": {
     "notFoundProbes": [
-      { "pattern": "((automated|unit|test)\\s+(test\\s+)?(framework|command|script|tooling|files).*(is|remain)\\s+\\*\\*Not Found\\*\\*|test (framework|tooling)\\s+is\\s+\\*\\*Not Found\\*\\*)", "requiresScript": "test", "message": "claims test tooling is Not Found, but package.json defines a `test` script" },
-      { "pattern": "(automated )?(e2e|end-to-end|playwright) (test )?(framework|command|script|tooling).*(is|remain)\\s+\\*\\*Not Found\\*\\*", "requiresScript": "test:e2e", "message": "claims E2E tooling is Not Found, but package.json defines a `test:e2e` script" }
+      {
+        "pattern": "((automated|unit|test)\\s+(test\\s+)?(framework|command|script|tooling|files).*(is|remain)\\s+\\*\\*Not Found\\*\\*|test (framework|tooling)\\s+is\\s+\\*\\*Not Found\\*\\*)",
+        "requiresScript": "test",
+        "message": "claims test tooling is Not Found, but package.json defines a `test` script"
+      },
+      {
+        "pattern": "(automated )?(e2e|end-to-end|playwright) (test )?(framework|command|script|tooling).*(is|remain)\\s+\\*\\*Not Found\\*\\*",
+        "requiresScript": "test:e2e",
+        "message": "claims E2E tooling is Not Found, but package.json defines a `test:e2e` script"
+      }
     ]
   },
   "governance": {
     "commitTrailer": "Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",
-    "protectedFiles": ["docs/*/state.json"],
+    "protectedFiles": [
+      "docs/*/state.json"
+    ],
     "blockedCommands": [
-      { "pattern": "git\\s+push\\b.*(--force\\b|--force-with-lease\\b|\\s-f\\b)", "reason": "Force-push rewrites shared history." },
-      { "pattern": "git\\s+reset\\s+--hard", "reason": "Hard reset discards work." },
-      { "pattern": "git\\s+clean\\s+-[a-zA-Z]*f", "reason": "git clean deletes untracked files." },
-      { "pattern": "git\\s+(checkout|restore)\\s+(--\\s+)?\\.(\\s|$)", "reason": "Discards all local changes." },
-      { "pattern": "--no-verify\\b", "reason": "Skipping verification hooks is not allowed." },
-      { "pattern": "npm\\s+audit\\s+fix", "reason": "Dependency changes require explicit approval." },
-      { "pattern": "(rm|Remove-Item)\\s+.*(-rf|-Recurse).*\\s(/|\\\\|\\.|docs|src|\\.github)(\\s|$)", "reason": "Recursive deletion of repository folders." }
+      {
+        "pattern": "git\\s+push\\b.*(--force\\b|--force-with-lease\\b|\\s-f\\b)",
+        "reason": "Force-push rewrites shared history."
+      },
+      {
+        "pattern": "git\\s+reset\\s+--hard",
+        "reason": "Hard reset discards work."
+      },
+      {
+        "pattern": "git\\s+clean\\s+-[a-zA-Z]*f",
+        "reason": "git clean deletes untracked files."
+      },
+      {
+        "pattern": "git\\s+(checkout|restore)\\s+(--\\s+)?\\.(\\s|$)",
+        "reason": "Discards all local changes."
+      },
+      {
+        "pattern": "--no-verify\\b",
+        "reason": "Skipping verification hooks is not allowed."
+      },
+      {
+        "pattern": "npm\\s+audit\\s+fix",
+        "reason": "Dependency changes require explicit approval."
+      },
+      {
+        "pattern": "(rm|Remove-Item)\\s+.*(-rf|-Recurse).*\\s(/|\\\\|\\.|docs|src|\\.github)(\\s|$)",
+        "reason": "Recursive deletion of repository folders."
+      }
     ],
     "secretPatterns": [
-      { "name": "GitHub token", "pattern": "(ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{40,}" },
-      { "name": "AWS access key", "pattern": "AKIA[0-9A-Z]{16}" },
-      { "name": "Private key", "pattern": "-----BEGIN (RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----" },
-      { "name": "Slack token", "pattern": "xox[baprs]-[A-Za-z0-9-]{10,}" },
-      { "name": "Atlassian token", "pattern": "ATATT[A-Za-z0-9_\\-=]{20,}" },
-      { "name": "Generic credential assignment", "pattern": "(password|passwd|secret|api[_-]?key|access[_-]?token|personal[_-]?token)\\s*[:=]\\s*[\"'][^\"'\\s<>{}$]{12,}[\"']", "flags": "i" }
+      {
+        "name": "GitHub token",
+        "pattern": "(ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{40,}"
+      },
+      {
+        "name": "AWS access key",
+        "pattern": "AKIA[0-9A-Z]{16}"
+      },
+      {
+        "name": "Private key",
+        "pattern": "-----BEGIN (RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----"
+      },
+      {
+        "name": "Slack token",
+        "pattern": "xox[baprs]-[A-Za-z0-9-]{10,}"
+      },
+      {
+        "name": "Atlassian token",
+        "pattern": "ATATT[A-Za-z0-9_\\-=]{20,}"
+      },
+      {
+        "name": "Generic credential assignment",
+        "pattern": "(password|passwd|secret|api[_-]?key|access[_-]?token|personal[_-]?token)\\s*[:=]\\s*[\"'][^\"'\\s<>{}$]{12,}[\"']",
+        "flags": "i"
+      }
     ]
   }
 }

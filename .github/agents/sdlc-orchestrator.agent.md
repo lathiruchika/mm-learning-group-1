@@ -1,6 +1,16 @@
 ---
 description: "Entry point for the agentic SDLC: reports story status from docs/<STORY-ID>/state.json, explains stale approvals and blockers, and routes to the correct step agent. Does not perform step work itself."
 name: "SDLC Orchestrator"
+contract-id: "sdlc.orchestrator"
+capabilities: ["story.status", "story.next", "approval.route"]
+input-schema: {"type":"object","properties":{"storyId":{"type":"string"}},"required":[]}
+output-schema: {"type":"object","properties":{"status":{"type":"string"}},"required":["status"]}
+configuration: {"kind":"orchestrator","writeScope":[],"humanApprovalRequired":true}
+lifecycle: {"initial":"created","states":["created","initialized","ready","executing","completed","error","stopped"]}
+execution: {"method":"copilot-agent","entrypoint":"agent markdown"}
+error-handling: {"strategy":"ask","fallback":"Report the exact blocker and route to the appropriate agent"}
+health-status: "healthy"
+health-probe: "validate"
 tools: [read, search, execute, agent]
 argument-hint: "Story ID or 'status', e.g. 'What is next for EPMCDMETST-70633?'"
 agents: ["Github Requirements Analyst", "Github Architecture Analyst", "Github Design Review Analyst", "Github Implementation Planner", "Github Implementation Agent", "Github Pre-PR Review Analyst", "Github Verification Agent", "Github PR Creation Agent"]

@@ -47,6 +47,8 @@ itself or adjacent configuration.
 |---|---|---|
 | `scripts/sdlc/sdlc.mjs` | CLI commands: new/status/next/check/set/note/approve/reopen/record/validate/drift/help | Node, `lib.mjs`, config |
 | `scripts/sdlc/lib.mjs` | Config loading, state I/O, hashes, gates, staleness, drift path matching | Node fs/path/crypto |
+| `scripts/sdlc/agent-contract.mjs` | Embedded agent contract discovery and validation | Agent frontmatter, Node |
+| `scripts/sdlc/test/agent-contract.test.mjs` | Embedded contract, schema, uniqueness, and health tests | Node test runner |
 | `scripts/sdlc/hooks/session-context.mjs` | Adds current status context at session start | Config, state, library |
 | `scripts/sdlc/hooks/guard.mjs` | Pre-tool deny rules and write-scope enforcement | Config, state, library |
 | `scripts/sdlc/test/guard.test.mjs` | Guard behavior tests | Node test runner |

@@ -1,6 +1,16 @@
 ---
 description: "Step 3 — Use for a structured pre-implementation design review of docs/<STORY-ID>/architecture.md against approved requirements and repository evidence; identify risks and gaps, record agreed decisions in design-review.md, and update architecture only with user approval."
 name: "Github Design Review Analyst"
+contract-id: "sdlc.design-review"
+capabilities: ["design.review", "design.risk-assessment"]
+input-schema: {"type":"object","properties":{"storyId":{"type":"string"}},"required":["storyId"]}
+output-schema: {"type":"object","properties":{"document":{"type":"string"},"status":{"type":"string"}},"required":["document","status"]}
+configuration: {"kind":"step","step":"design-review","writeScope":["docs/*/design-review.md","docs/*/architecture.md"],"humanApprovalRequired":true}
+lifecycle: {"initial":"created","states":["created","initialized","ready","executing","completed","error","stopped"]}
+execution: {"method":"copilot-agent","entrypoint":"agent markdown"}
+error-handling: {"strategy":"ask","fallback":"Report unsupported findings or gate blockers"}
+health-status: "healthy"
+health-probe: "validate"
 tools: [read, search, edit, execute]
 argument-hint: "Story ID, e.g. 'Review the architecture for EPMCDMETST-70633'"
 hooks:

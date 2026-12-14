@@ -1,6 +1,16 @@
 ---
 description: "Step 1 — Use when gathering or documenting requirements for a user story. Reads a user story from a JIRA/Confluence URL, Word document, or pasted text, asks clarifying questions, creates docs/<STORY-ID>/ with the sdlc CLI, and writes requirements.md."
 name: "Github Requirements Analyst"
+contract-id: "sdlc.requirements"
+capabilities: ["requirements.gather", "requirements.draft", "requirements.approve"]
+input-schema: {"type":"object","properties":{"storyId":{"type":"string"},"source":{}},"required":["storyId"]}
+output-schema: {"type":"object","properties":{"document":{"type":"string"},"status":{"type":"string"}},"required":["document","status"]}
+configuration: {"kind":"step","step":"requirements","writeScope":["docs/*/requirements.md"],"humanApprovalRequired":true}
+lifecycle: {"initial":"created","states":["created","initialized","ready","executing","completed","error","stopped"]}
+execution: {"method":"copilot-agent","entrypoint":"agent markdown"}
+error-handling: {"strategy":"block","fallback":"Set requirements to blocked and ask for missing evidence"}
+health-status: "healthy"
+health-probe: "validate"
 tools: [read, edit, search, execute, web, jira/*]
 argument-hint: "Paste the user story URL (JIRA/Confluence), a file path, or the story text"
 hooks:
