@@ -83,7 +83,7 @@ cause is resolved, set the step back to `in_progress`.
 
 - Read `.github/sdlc.config.json` → `integrations` and `.vscode/mcp.json` →
   `servers` before using Jira, Confluence, GitHub, or Playwright.
-- Use the `atlassian` MCP server for Jira and Confluence reads, the `github`
+- Use the `jira` MCP server for Jira reads, the `github`
   MCP server or `gh` CLI for GitHub operations, and the `playwright` MCP
   server or `npm run test:e2e` for browser verification.
 - Agents must use the `sdlc-integrations` skill rather than duplicating

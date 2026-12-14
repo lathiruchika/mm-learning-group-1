@@ -13,8 +13,8 @@ integration names, credentials, URLs, tool names, or fallback behavior.
 
 | Integration | Use for | MCP server | Allowed SDLC steps |
 |---|---|---|---|
-| Jira | Issue summary, description, comments, fields, acceptance criteria | `atlassian` | requirements |
-| Confluence | Page content and linked requirements | `atlassian` | requirements, architecture |
+| Jira | Issue summary, description, comments, fields, acceptance criteria | `jira` | requirements |
+| Confluence | Page content and linked requirements | `jira` | requirements, architecture |
 | GitHub | Repository, issues, PRs, commits, checks, workflows | `github` | implementation, review, verification, pr |
 | Playwright | Browser navigation and interaction | `playwright` | implementation, verification |
 

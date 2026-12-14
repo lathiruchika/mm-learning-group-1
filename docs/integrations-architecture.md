@@ -73,7 +73,7 @@ flowchart LR
 
 ## Jira
 
-- MCP server: `atlassian`
+- MCP server: `jira`
 - Authentication: Jira PAT
 - Permissions: read only
 - Primary owner: Requirements agent
@@ -87,7 +87,7 @@ npm run -s sdlc -- record-source <ID> jira --url "<issue URL>" --ref "<issue key
 
 ## Confluence
 
-- MCP server: `atlassian`
+- MCP server: `jira`
 - Authentication: Confluence URL, username, and PAT
 - Permissions: read only
 - Primary owners: Requirements and Architecture agents

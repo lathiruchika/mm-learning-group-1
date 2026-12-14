@@ -1,7 +1,7 @@
 ---
 description: "Step 1 — Use when gathering or documenting requirements for a user story. Reads a user story from a JIRA/Confluence URL, Word document, or pasted text, asks clarifying questions, creates docs/<STORY-ID>/ with the sdlc CLI, and writes requirements.md."
 name: "Github Requirements Analyst"
-tools: [read, edit, search, execute, web, atlassian/*]
+tools: [read, edit, search, execute, web, jira/*]
 argument-hint: "Paste the user story URL (JIRA/Confluence), a file path, or the story text"
 hooks:
   preToolUse:
@@ -37,7 +37,7 @@ Follow `.github/instructions/sdlc-workflow.instructions.md`. You are Step 1
 ### 1. Get the user story
 - If not provided, ask for a JIRA/Confluence URL, a file path, or pasted text.
 - Load `.github/instructions/integrations.instructions.md` and use the
-  `sdlc-integrations` skill. Use the `atlassian` MCP server and no source
+  `sdlc-integrations` skill. Use the `jira` MCP server and no source
   outside its read-only operations.
 - **JIRA** URL: extract the key and use the `jira` MCP tools to fetch summary,
   description, and acceptance criteria. **Confluence**: use the Atlassian MCP

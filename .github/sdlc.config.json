@@ -34,7 +34,7 @@
     },
     "confluence": {
       "provider": "atlassian",
-      "mcpServer": "atlassian",
+      "mcpServer": "jira",
       "purpose": "Read Confluence page content and linked requirements.",
       "auth": "confluence-url, confluence-username, confluence-pat",
       "readOnly": true,

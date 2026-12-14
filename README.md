@@ -255,7 +255,7 @@ List the registered integrations:
 npm run -s sdlc -- integrations
 ```
 
-Jira and Confluence use the shared `atlassian` MCP server. GitHub uses the
+Jira and Confluence use the shared `jira` MCP server. GitHub uses the
 `github` MCP server with `gh` as the fallback. Playwright uses the `playwright`
 MCP server with `npm run test:e2e` as the repeatable fallback.
 

@@ -17,7 +17,7 @@ the current step.
 
 ## Jira
 
-Use the `atlassian` MCP server to fetch only:
+Use the `jira` MCP server to fetch only:
 
 - issue key, summary, description
 - acceptance criteria or linked requirements
@@ -30,7 +30,7 @@ source is not available and do not infer missing acceptance criteria.
 
 ## Confluence
 
-Use the `atlassian` MCP server to fetch only the named page and necessary child
+Use the `jira` MCP server to fetch only the named page and necessary child
 pages or links. Do not import an entire space.
 
 Use `npm run -s sdlc -- record-source <ID> confluence --url <page URL> --ref <page ID> --step requirements`.

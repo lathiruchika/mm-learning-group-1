@@ -301,7 +301,7 @@ const commands = {
         for (const serverName of new Set(Object.values(cfg.integrations || {}).map((i) => i.mcpServer))) {
           if (!servers[serverName]) continue;
           const server = servers[serverName];
-          if (serverName === 'atlassian' && server.type !== 'stdio') errors.push('.vscode/mcp.json: Atlassian server must use stdio');
+          if (serverName === 'jira' && server.type !== 'stdio') errors.push('.vscode/mcp.json: Jira MCP server must use stdio');
           if (serverName === 'github' && server.type !== 'http') warnings.push('.vscode/mcp.json: GitHub MCP is expected to use the hosted HTTP server unless an approved local implementation is configured');
           if (serverName === 'playwright' && server.type !== 'stdio') errors.push('.vscode/mcp.json: Playwright MCP must use stdio');
         }
