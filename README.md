@@ -7,6 +7,19 @@ The framework takes a user story from requirements through architecture,
 design review, implementation planning, implementation, review, verification,
 and pull-request preparation.
 
+## Framework documentation
+
+Use the central framework guide for implementation facts and maintenance rules:
+
+- [Framework documentation entry point](docs/_framework/README.md)
+- [Architecture](docs/_framework/architecture.md)
+- [Agent contracts and handoffs](docs/_framework/agents.md)
+- [End-to-end lifecycle](docs/_framework/lifecycle.md)
+- [Configuration and state](docs/_framework/configuration.md)
+- [Repository file inventory](docs/_framework/inventory.md)
+- [Self-maintenance procedure](docs/_framework/maintenance.md)
+- [Central integration architecture](docs/integrations-architecture.md)
+
 ## Technology
 
 - React 18 + Vite

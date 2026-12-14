@@ -1,0 +1,154 @@
+# Framework Architecture
+
+## System context
+
+The repository contains two coupled but separate products:
+
+1. A React/Vite Todo application that calls an external Spring Boot REST API.
+2. A VS Code/GitHub Copilot Agentic SDLC framework that creates, gates,
+   verifies, and prepares story delivery.
+
+The framework does not implement a backend or replace the approval process
+with a server-side service. It uses files, CLI commands, agent frontmatter,
+instructions, MCP tools, and repository hooks.
+
+## Component diagram
+
+```mermaid
+flowchart TB
+  Human[Human approver]
+  Chat[VS Code Copilot Chat]
+  Orchestrator[SDLC Orchestrator]
+  Agents[Eight step agents]
+  Prompts[Slash prompts]
+  Instructions[Shared instructions]
+  Skills[Reusable skills]
+  Config[.github/sdlc.config.json]
+  MCP[.vscode/mcp.json and MCP servers]
+  CLI[SDLC CLI]
+  Lib[SDLC library]
+  Hooks[Pre-tool and session hooks]
+  Docs[Story docs and templates]
+  State[Story state.json]
+  App[React Todo app]
+  Tests[Vitest, Playwright, Node tests]
+  CI[GitHub Actions]
+
+  Human --> Chat
+  Chat --> Orchestrator
+  Chat --> Prompts
+  Orchestrator --> Agents
+  Agents --> Instructions
+  Agents --> Skills
+  Agents --> MCP
+  Agents --> Docs
+  Agents --> Hooks
+  Config --> Orchestrator
+  Config --> CLI
+  Config --> Agents
+  MCP --> External[Jira, Confluence, GitHub, Playwright]
+  CLI --> Lib
+  Lib --> Docs
+  Lib --> State
+  Hooks --> CLI
+  Docs --> Tests
+  App --> Tests
+  Tests --> CI
+```
+
+## Agent hierarchy
+
+```mermaid
+flowchart TD
+  O[SDLC Orchestrator]
+  O --> S1[1 Requirements Analyst]
+  O --> S2[2 Architecture Analyst]
+  O --> S3[3 Design Review Analyst]
+  O --> S4[4 Implementation Planner]
+  O --> S5[5 Implementation Agent]
+  O --> S6[6 Pre-PR Review Analyst]
+  O --> S7[7 Verification Agent]
+  O --> S8[8 PR Creation Agent]
+  S1 --> S2
+  S2 --> S3
+  S3 --> S4
+  S4 --> S5
+  S5 --> S6
+  S6 --> S7
+  S7 --> S8
+```
+
+The orchestrator is read-only by policy and does not create documents or edit
+code. Step handoffs are explicit UI links; sending prompts is configured but
+the handoff does not bypass human approval or CLI gates.
+
+## Execution flow
+
+```mermaid
+sequenceDiagram
+  actor Human
+  participant Agent
+  participant Gate as SDLC CLI gate
+  participant Doc as Story document
+  participant State as state.json
+  participant Hook as Pre-tool hook
+
+  Human->>Agent: Select story/step
+  Agent->>Gate: check <story> <step>
+  Gate-->>Agent: ready or blockers
+  Agent->>Doc: draft update
+  Agent->>Hook: write/check
+  Hook-->>Agent: allow or deny
+  Agent-->>Human: show draft
+  Human->>Agent: explicit approval
+  Agent->>Gate: approve --by <name>
+  Gate->>Doc: set Status Approved
+  Gate->>State: hashes, approver, history
+```
+
+## Core components
+
+### Orchestrator
+
+The orchestrator reads status and the next step, explains stale/blocked state,
+and offers a handoff. It cannot edit files or change state.
+
+### Step agents
+
+Each agent owns one document and a narrow write scope enforced by frontmatter
+and the pre-tool guard. Agents execute gates, draft documents, ask for approval,
+and invoke validation commands.
+
+### SDLC CLI and library
+
+`scripts/sdlc/sdlc.mjs` parses commands and maintains state. `lib.mjs` loads the
+configuration, computes hashes, evaluates staleness, locates documents, and
+tracks effective step status.
+
+### State
+
+`state.json` is a machine-readable audit record containing title/link, step
+status, approver data, hashes, source evidence, PR data, notes, and history.
+The CLI is the only supported writer.
+
+### Hooks
+
+Session context injects the current story status. Pre-tool guards block
+destructive commands, secrets, commits without the configured trailer,
+`state.json` edits, edits to approved documents, and writes outside an agent
+scope.
+
+### MCP integrations
+
+MCP servers are registered in `.vscode/mcp.json` and authorized for each step
+by `.github/sdlc.config.json`. Jira/Confluence are read-only; GitHub and
+Playwright operations follow their step-specific approval and fallback rules.
+
+## Todo application architecture
+
+The browser entry is `src/main.jsx` → `src/App.jsx` →
+`src/components/TodoApp.jsx`. The router, authentication context, and
+authenticated route guard are in `TodoApp.jsx`; API calls are centralized in
+`src/components/api/TodoApi.js`; auth state is provided by
+`src/components/security/AuthProvider.jsx`. The repository's authentication is
+demo-only, and no real Spring Boot backend is included.

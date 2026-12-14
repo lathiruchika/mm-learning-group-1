@@ -6,6 +6,9 @@ All notable changes to this project are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- Central documentation for the implemented Agentic SDLC framework, including
+  architecture, agent contracts, lifecycle, configuration, file inventory,
+  and drift/self-maintenance procedures.
 - Agentic SDLC framework: eight step agents plus the SDLC Orchestrator, shared
   workflow instructions, repository-wide Copilot instructions, prompts
   (`/new-story`, `/sdlc-status`, `/sdlc-next`, `/sync-docs`), and the
