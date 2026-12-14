@@ -11,7 +11,7 @@ const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '.
 // Runs the CLI against a disposable copy of the framework so tests never touch real stories.
 function sandbox() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sdlc-'));
-  for (const p of ['.github/sdlc.config.json', 'scripts/sdlc/lib.mjs', 'scripts/sdlc/agent-contract.mjs', 'scripts/sdlc/sdlc.mjs', 'package.json']) {
+  for (const p of ['.github/sdlc.config.json', 'scripts/sdlc/lib.mjs', 'scripts/sdlc/agent-contract.mjs', 'scripts/sdlc/planning.mjs', 'scripts/sdlc/scheduler.mjs', 'scripts/sdlc/execution.mjs', 'scripts/sdlc/orchestrator.mjs', 'scripts/sdlc/sdlc.mjs', 'package.json']) {
     fs.mkdirSync(path.join(dir, path.dirname(p)), { recursive: true });
     fs.copyFileSync(path.join(repo, p), path.join(dir, p));
   }
@@ -144,4 +144,14 @@ test('lists standardized agent contracts and health', () => {
   const health = sb.cli('agent-health', 'sdlc.implementation');
   assert.equal(health.status, 0);
   assert.equal(JSON.parse(health.stdout).status, 'healthy');
+});
+
+test('generates a deterministic orchestrator plan', () => {
+  const sb = sandbox();
+  const planned = sb.cli('plan', '--json', 'Improve the agent orchestrator in parallel');
+  assert.equal(planned.status, 0);
+  const output = JSON.parse(planned.stdout);
+  assert.equal(output.plan.mode, 'parallel');
+  assert.ok(output.plan.subtasks.length > 0);
+  assert.ok(output.schedule.waves.length > 0);
 });

@@ -19,7 +19,11 @@ const flags = {};
 for (let i = 0; i < rest.length; i += 1) {
   if (rest[i].startsWith('--')) {
     const key = rest[i].slice(2);
-    flags[key] = rest[i + 1] && !rest[i + 1].startsWith('--') ? rest[(i += 1)] : true;
+    if (['json', 'strict'].includes(key)) {
+      flags[key] = true;
+    } else {
+      flags[key] = rest[i + 1] && !rest[i + 1].startsWith('--') ? rest[(i += 1)] : true;
+    }
   } else positional.push(rest[i]);
 }
 
@@ -64,6 +68,23 @@ function printStory(id) {
   const next = nextStep(cfg, id);
   console.log(next ? `  Next: step ${next.step.order} "${next.step.id}" → ${next.step.agent}` : '  Complete: all steps approved.');
   if (state.pr?.url) console.log(`  PR: ${state.pr.url}`);
+}
+
+function printPlanResult(result, flags) {
+  if (flags.json) {
+    console.log(JSON.stringify(result, null, 2));
+    return;
+  }
+  console.log(`Mode: ${result.plan.mode}`);
+  for (const wave of result.schedule.waves) {
+    console.log(`Wave: ${wave.map((task) => task.id).join(', ')}`);
+    for (const task of wave) {
+      console.log(`  ${task.id}: ${task.request}`);
+      console.log(`    capabilities: ${task.requiredCapabilities.join(', ') || 'none'}`);
+      console.log(`    agents: ${task.agents.map((agent) => agent.id).join(', ') || 'none'}`);
+      console.log(`    dependencies: ${task.dependencies.join(', ') || 'none'}`);
+    }
+  }
 }
 
 const commands = {
@@ -237,6 +258,15 @@ const commands = {
       console.log(`  execution: ${contract.execution}`);
       console.log(`  health: ${contract['health-status']}`);
     }
+  },
+
+  plan() {
+    const request = positional.join(' ').trim();
+    if (!request) fail('request text is required');
+    void import('./orchestrator.mjs').then(async ({ AgentOrchestrator }) => {
+      const result = await new AgentOrchestrator().orchestrate(request, { planOnly: true });
+      printPlanResult(result, flags);
+    }).catch((error) => fail(`orchestrator unavailable: ${error.message}`));
   },
 
   'agent-health'() {

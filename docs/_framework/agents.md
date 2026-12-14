@@ -40,9 +40,9 @@ health views.
 ## Orchestrator
 
 - **File:** `.github/agents/sdlc-orchestrator.agent.md`
-- **Purpose:** Report status and route to exactly one next action.
+- **Purpose:** Report status and coordinate dynamically registered agents.
 - **Inputs:** Story ID or no ID; `state.json`; CLI status/next/drift.
-- **Outputs:** Status summary, stale/blocked reasons, next agent/handoff.
+- **Outputs:** Status summary, execution plan, scheduled waves, and consolidated results.
 - **Write scope:** None. It may run the configured read-only status commands.
 - **Handoffs:** All eight step agents.
 - **Failure:** If the story is missing or ambiguous, ask the user; never invent.

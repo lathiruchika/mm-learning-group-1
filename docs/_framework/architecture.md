@@ -110,6 +110,20 @@ sequenceDiagram
 
 ### Orchestrator
 
+The orchestrator separates coordination into planning, scheduling, execution,
+and result consolidation modules:
+
+- `scripts/sdlc/planning.mjs` understands requests, infers capability needs,
+  decomposes work, and establishes task dependencies.
+- `scripts/sdlc/scheduler.mjs` discovers and ranks agents by contract
+  capabilities, validates permissions, and creates deterministic topological
+  waves.
+- `scripts/sdlc/execution.mjs` runs sequential or parallel waves through an
+  injected executor, validates responses, retries failures when configured,
+  and consolidates outcomes.
+- `scripts/sdlc/orchestrator.mjs` coordinates those responsibilities and
+  registers/discovers contract-backed agents without hardcoded agent names.
+
 The orchestrator reads status and the next step, explains stale/blocked state,
 and offers a handoff. It cannot edit files or change state.
 
