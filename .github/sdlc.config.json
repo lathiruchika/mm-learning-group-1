@@ -25,10 +25,10 @@
     "jira": {
       "provider": "atlassian",
       "mcpServer": "jira",
-      "purpose": "Read Jira issue summary, description, comments, fields, and acceptance criteria.",
+      "purpose": "Read Jira issue summary, description, comments, fields, acceptance criteria, and, for Epics, direct child subtask/issue coverage evidence.",
       "auth": "jira-pat",
       "readOnly": true,
-      "fallback": "Ask the user to paste Jira Summary, Description, Acceptance Criteria, and comments.",
+      "fallback": "Ask the user to paste Jira Summary, Description, Acceptance Criteria, and comments; for Epics, also paste every direct child subtask/issue key, summary, description, status, comments, and acceptance criteria.",
       "allowedSteps": ["requirements"],
       "operations": ["issue.get", "issue.search", "issue.comments"]
     },

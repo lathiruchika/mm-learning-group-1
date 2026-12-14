@@ -47,6 +47,30 @@ Follow `.github/instructions/sdlc-workflow.instructions.md`. You are Step 1
   only if the story already exists, then ask the user to paste the Summary,
   Description, and Acceptance Criteria. Never fabricate content.
 
+### 1.1. Epic/subtask coverage enforcement
+- **Mandatory for Jira issues.** After fetching the Jira issue, determine whether
+  it is an Epic by checking the issue type returned by the read-only Jira
+  integration. Do not treat linked issues or similarly named issues as Epic
+  children unless Jira evidence identifies them as direct children.
+- If it is an Epic, use Jira issue search/read operations to retrieve the
+  Epic's direct child subtasks/issues. For every direct child, fetch and retain
+  the key, summary, description, status, comments, and acceptance criteria as
+  available. If the Jira MCP is unavailable, or the child/subtask query fails,
+  set requirements to `blocked` (if the story exists), record the exact failure,
+  and ask the user to paste all of the missing subtask fields: key, summary,
+  description, status, comments, and acceptance criteria.
+- Never infer subtask requirements or coverage. Never silently omit a subtask
+  returned by Jira or replace unavailable evidence with assumptions.
+- Add a subtask coverage matrix to `requirements.md` using the template section.
+  Every direct child subtask must appear once and map to at least one
+  functional requirement (`FR<n>`) and/or acceptance criterion (`AC<n>`).
+  Where a subtask has no valid mapping, mark both it and the exact missing
+  evidence as `**Not Found**` or `blocked` rather than fabricating a requirement.
+- Do not draft or approve the requirements document as complete while any
+  subtask is uncovered and source evidence is incomplete. Mark the requirement
+  step blocked until the missing subtask evidence or a confirmed no-subtasks
+  result is provided.
+
 ### 2. Create or resume the story
 - Take `<STORY-ID>` from the tracker key and confirm it with the user; if the
   story has no key, ask for one. It must match `story.idPattern` in
