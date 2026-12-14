@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // SDLC workflow CLI: story state, approval gates, staleness, drift, and framework validation.
 import fs from 'node:fs';
+import path from 'node:path';
 import {
   getEmbeddedAgentHealth,
   loadEmbeddedAgentContracts,
@@ -11,6 +12,7 @@ import {
   loadConfig, loadState, nextStep, now, parseFrontmatter, readText, saveState, setStatusLine,
   stepById, storyDir,
 } from './lib.mjs';
+import { MEMORY_SCOPES, MemoryStore } from './memory.mjs';
 
 const cfg = loadConfig();
 const [command, ...rest] = process.argv.slice(2);
@@ -244,6 +246,78 @@ const commands = {
     }
   },
 
+  memory() {
+    const [action, scope] = positional;
+    const store = new MemoryStore();
+    if (!action) fail(`memory action is required: put, get, retrieve, context, prune`);
+
+    if (action === 'put') {
+      if (!MEMORY_SCOPES.includes(scope)) fail(`memory scope must be one of ${MEMORY_SCOPES.join(', ')}`);
+      if (!flags.key || flags.key === true) fail('--key is required');
+      if (!flags.value || flags.value === true) fail('--value is required');
+      let content;
+      try { content = JSON.parse(flags.value); }
+      catch { content = flags.value; }
+      const ttlSeconds = flags.ttl && flags.ttl !== true ? Number(flags.ttl) : null;
+      if (ttlSeconds !== null && (!Number.isInteger(ttlSeconds) || ttlSeconds < 0)) fail('--ttl must be a non-negative integer');
+      const entry = store.put({
+        scope,
+        namespace: flags.namespace && flags.namespace !== true ? flags.namespace : 'default',
+        key: flags.key,
+        content,
+        summary: flags.summary && flags.summary !== true ? flags.summary : null,
+        tags: flags.tags && flags.tags !== true ? flags.tags.split(',').map((tag) => tag.trim()).filter(Boolean) : [],
+        source: flags.source && flags.source !== true ? flags.source : null,
+        ttlSeconds,
+      });
+      console.log(flags.json ? JSON.stringify(entry, null, 2) : `Stored ${scope}/${entry.namespace}:${entry.key} v${entry.version}`);
+      return;
+    }
+
+    if (action === 'get') {
+      if (scope && !MEMORY_SCOPES.includes(scope)) fail(`memory scope must be one of ${MEMORY_SCOPES.join(', ')}`);
+      const entries = scope
+        ? store.get(scope, { namespace: flags.namespace || 'default', key: flags.key || null })
+        : MEMORY_SCOPES.flatMap((item) => store.retrieve({ scopes: [item], namespace: flags.namespace || null }));
+      console.log(flags.json ? JSON.stringify(entries, null, 2) : entries.map((entry) => `${entry.scope}/${entry.namespace}:${entry.key} v${entry.version} — ${entry.summary}`).join('\n') || 'No memory entries.');
+      return;
+    }
+
+    if (action === 'retrieve') {
+      const entries = store.retrieve({
+        query: positional.slice(1).join(' '),
+        scopes: flags.scope && flags.scope !== true ? flags.scope.split(',').filter((item) => MEMORY_SCOPES.includes(item)) : null,
+        namespace: flags.namespace && flags.namespace !== true ? flags.namespace : null,
+        limit: flags.limit && flags.limit !== true ? Number(flags.limit) : 20,
+        key: flags.key && flags.key !== true ? flags.key : null,
+      });
+      console.log(flags.json ? JSON.stringify(entries, null, 2) : entries.map((entry) => `${entry.scope}/${entry.namespace}:${entry.key} — ${entry.summary}`).join('\n') || 'No matching memory.');
+      return;
+    }
+
+    if (action === 'context') {
+      const context = store.buildContext({
+        projectId: flags.project || path.basename(process.cwd()),
+        userId: flags.user,
+        workflowId: flags.workflow || flags.story,
+        storyId: flags.story,
+        taskId: flags.task,
+        agentId: flags.agent,
+        limit: flags.limit && flags.limit !== true ? Number(flags.limit) : 10,
+      });
+      console.log(JSON.stringify(context, null, 2));
+      return;
+    }
+
+    if (action === 'prune') {
+      const removed = store.prune(scope && MEMORY_SCOPES.includes(scope) ? scope : null);
+      console.log(`Pruned ${removed} expired memory entry/entries.`);
+      return;
+    }
+
+    fail(`unknown memory action "${action}"`);
+  },
+
   agents() {
     const contracts = loadEmbeddedAgentContracts().map((entry) => entry.frontmatter).filter(Boolean);
     if (flags.json) {
@@ -461,6 +535,11 @@ const commands = {
   reopen <ID> <step> --by <name>          Return an approved step to draft (downstream becomes stale)
   record-pr <ID> --url <url> [--branch b] Record the created pull request
   integrations [--json]                   List centralized Jira, Confluence, GitHub, and Playwright integration metadata
+  memory put <scope> --key k --value v   Store scoped context (optional --namespace, --summary, --tags, --ttl, --source)
+  memory get [scope] [--namespace n]     Read active scoped memory entries
+  memory retrieve [query] [--scope s]    Search relevant memory; use --namespace and --limit to narrow
+  memory context [--story id]            Build a summarized multi-level context bundle
+  memory prune [scope]                    Remove expired memory entries
   record-source <ID> <integration>        Record an external source; use --url or --ref and optional --step/--title
   agents [--json]                         List standardized agent contracts
   agent-health [ID or name] [--json]      Report registered agent health metadata

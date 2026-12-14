@@ -2,6 +2,7 @@ import { loadEmbeddedAgentContracts } from './agent-contract.mjs';
 import { createExecutionPlan, inferRequiredCapabilities, understandRequest } from './planning.mjs';
 import { scheduleTasks, selectAgents } from './scheduler.mjs';
 import { executeSchedule, validateAgentOutput, consolidateResults } from './execution.mjs';
+import { MemoryStore } from './memory.mjs';
 
 export function discoverAgents(entries) {
   if (entries) return entries.map((entry) => {
@@ -35,6 +36,7 @@ export function registerAgent(registry, agent) {
 export class AgentOrchestrator {
   constructor(options = {}) {
     this.registry = [...(options.agents || discoverAgents())];
+    this.memory = options.memoryStore || new MemoryStore({ root: options.memoryRoot });
   }
 
   discover() { return discoverAgents(); }
@@ -44,7 +46,13 @@ export class AgentOrchestrator {
   select(requiredCapabilities) { return selectAgents(requiredCapabilities, this.registry); }
   plan(request, options = {}) { return createExecutionPlan(request, this.registry, options); }
   schedule(plan, options = {}) { return scheduleTasks(plan, this.registry, options); }
-  async execute(schedule, options = {}) { return executeSchedule(schedule, { ...options, agents: this.registry }); }
+  async execute(schedule, options = {}) {
+    return executeSchedule(schedule, {
+      ...options,
+      agents: this.registry,
+      memoryStore: options.memoryStore || this.memory,
+    });
+  }
   async orchestrate(request, options = {}) {
     const plan = this.plan(request, options);
     const schedule = this.schedule(plan, options);

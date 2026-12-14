@@ -158,6 +158,28 @@ tracks effective step status.
 status, approver data, hashes, source evidence, PR data, notes, and history.
 The CLI is the only supported writer.
 
+### Shared memory and context
+
+The framework provides a JSON-backed, file-scoped memory store at
+`.sdlc/memory/`. Memory is partitioned by seven scopes: `user`, `project`,
+`workflow`, `task`, `agent`, `historical`, and `knowledge`. Namespace keys
+separate repositories, stories, tasks, and agent identities, preventing a
+context query in one namespace from returning records from another.
+
+Records contain a stable key, concise summary, structured content, tags,
+source, metadata, creation/update timestamps, expiration, and a monotonic
+version. Updates retain prior versions. Retrieval ranks and limits matching
+records instead of returning conversation history. Context bundles contain
+only summaries for user, project, workflow, task, agent, historical, and
+knowledge scopes. Historical execution records default to 30-day expiration;
+other scopes support explicit TTLs, and `memory prune` removes expired data.
+
+The orchestrator passes a summarized context bundle to executors and records
+execution outcomes as historical summaries. Raw agent responses are not stored
+as conversation-history dumps. Shared knowledge documents under
+`docs/_knowledge/` are read as a knowledge source and remain subject to
+repository governance.
+
 ### Hooks
 
 Session context injects the current story status. Pre-tool guards block

@@ -50,6 +50,7 @@ itself or adjacent configuration.
 | `scripts/sdlc/agent-contract.mjs` | Embedded agent contract discovery and validation | Agent frontmatter, Node |
 | `scripts/sdlc/test/agent-contract.test.mjs` | Embedded contract, schema, uniqueness, and health tests | Node test runner |
 | `scripts/sdlc/hooks/session-context.mjs` | Adds current status context at session start | Config, state, library |
+| `scripts/sdlc/memory.mjs` | Persists, isolates, summarizes, retrieves, expires, and versions scoped context | Node `fs` |
 | `scripts/sdlc/hooks/guard.mjs` | Pre-tool deny rules and write-scope enforcement | Config, state, library |
 | `scripts/sdlc/test/guard.test.mjs` | Guard behavior tests | Node test runner |
 | `scripts/sdlc/test/sdlc.test.mjs` | CLI and state behavior tests | Node test runner |

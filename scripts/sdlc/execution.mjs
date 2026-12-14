@@ -19,6 +19,8 @@ function validateValue(value, schema, label, errors) {
   if (schema.enum && !schema.enum.includes(value)) errors.push(`${label} is not an allowed value`);
 }
 
+import { summarizeValue } from './memory.mjs';
+
 export function validateAgentOutput(response, agent) {
   const errors = [];
   if (!response || typeof response !== 'object') errors.push('agent response must be an object');
@@ -46,6 +48,17 @@ export function consolidateResults(results) {
 async function executeTask(task, agent, executor, options) {
   const approvedIds = new Set(options.approvedAgentIds || []);
   if (agent.humanApprovalRequired && !approvedIds.has(agent.id)) {
+    if (options.memoryStore) {
+      options.memoryStore.recordExecution({
+        workflowId: task.metadata?.workflowId || task.metadata?.storyId,
+        storyId: task.metadata?.storyId,
+        taskId: task.id,
+        agentId: agent.id,
+        status: 'blocked',
+        summary: 'Agent execution blocked: human approval required',
+        content: { status: 'blocked', error: 'human approval required' },
+      });
+    }
     return {
       taskId: task.id,
       agentId: agent.id,
@@ -54,23 +67,65 @@ async function executeTask(task, agent, executor, options) {
     };
   }
   if (typeof executor !== 'function') {
+    if (options.memoryStore) {
+      options.memoryStore.recordExecution({
+        workflowId: task.metadata?.workflowId || task.metadata?.storyId,
+        storyId: task.metadata?.storyId,
+        taskId: task.id,
+        agentId: agent.id,
+        status: 'failed',
+        summary: 'Agent execution failed: no executor adapter configured',
+        content: { status: 'failed', error: 'no executor adapter configured' },
+      });
+    }
     return { taskId: task.id, agentId: agent.id, status: 'failed', error: 'no executor adapter configured' };
   }
+  const memoryStore = options.memoryStore || null;
+  const context = memoryStore?.buildContext({
+    projectId: task.metadata?.projectId,
+    userId: task.metadata?.userId,
+    workflowId: task.metadata?.workflowId || task.metadata?.storyId,
+    storyId: task.metadata?.storyId,
+    taskId: task.id,
+    agentId: agent.id,
+  }) || null;
   const retries = Number.isInteger(options.retries) ? options.retries : 0;
   let lastError = null;
   for (let attempt = 0; attempt <= retries; attempt += 1) {
     try {
-      const response = await executor({ task, agent, attempt });
+      const response = await executor({ task, agent, attempt, context });
       const agentContract = options.agents?.find((item) => (item['contract-id'] || item.id) === agent.id);
       const validation = validateAgentOutput(response, agentContract);
       if (!validation.valid) {
         lastError = `invalid agent output: ${validation.errors.join('; ')}`;
         continue;
       }
+      if (memoryStore) {
+        memoryStore.recordExecution({
+          workflowId: task.metadata?.workflowId || task.metadata?.storyId,
+          storyId: task.metadata?.storyId,
+          taskId: task.id,
+          agentId: agent.id,
+          status: 'completed',
+          summary: summarizeValue(response),
+          content: { status: 'completed', attempt },
+        });
+      }
       return { taskId: task.id, agentId: agent.id, status: 'completed', response };
     } catch (error) {
       lastError = error instanceof Error ? error.message : String(error);
     }
+  }
+  if (memoryStore) {
+    memoryStore.recordExecution({
+      workflowId: task.metadata?.workflowId || task.metadata?.storyId,
+      storyId: task.metadata?.storyId,
+      taskId: task.id,
+      agentId: agent.id,
+      status: 'failed',
+      summary: summarizeValue(lastError || 'unknown agent failure'),
+      content: { status: 'failed', error: lastError || 'unknown agent failure' },
+    });
   }
   return { taskId: task.id, agentId: agent.id, status: 'failed', error: lastError || 'unknown agent failure' };
 }

@@ -1,6 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { AgentOrchestrator } from '../orchestrator.mjs';
+import { MemoryStore } from '../memory.mjs';
 
 const agents = [
   { 'contract-id': 'test.plan', name: 'Planner', description: 'Break work into plans', capabilities: ['plan.decompose'], status: 'healthy', configuration: { humanApprovalRequired: false }, outputSchema: { type: 'object', required: ['status'], properties: { status: { type: 'string' } } } },
@@ -55,7 +59,8 @@ test('rejects unknown dependencies and dependency cycles', () => {
 });
 
 test('executes parallel work, validates output, retries, and consolidates failures', async () => {
-  const orchestrator = new AgentOrchestrator({ agents });
+  const memoryStore = new MemoryStore({ root: fs.mkdtempSync(path.join(os.tmpdir(), 'orchestrator-execute-')) });
+  const orchestrator = new AgentOrchestrator({ agents, memoryStore });
   const plan = orchestrator.plan('implement and verify', {
     subtasks: [
       { id: 'code', request: 'implement code', requiredCapabilities: ['code.implement'] },
@@ -86,12 +91,34 @@ test('executes parallel work, validates output, retries, and consolidates failur
   assert.match(invalid.failed[0].responses[0].error, /invalid agent output/);
 });
 
+test('passes summarized context to executors and records execution summaries', async () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'orchestrator-memory-'));
+  const memoryStore = new MemoryStore({ root });
+  memoryStore.put({ scope: 'project', namespace: 'repo', key: 'convention', content: 'Use existing helpers' });
+  const orchestrator = new AgentOrchestrator({ agents, memoryStore });
+  const plan = orchestrator.plan('implement', {
+    subtasks: [{ id: 'code', request: 'implement code', requiredCapabilities: ['code.implement'], metadata: { projectId: 'repo', storyId: 'STORY-1' } }],
+  });
+  let received;
+  const result = await orchestrator.execute(orchestrator.schedule(plan), {
+    approvedAgentIds: ['test.code'],
+    executor: async ({ context }) => {
+      received = context;
+      return { status: 'completed' };
+    },
+  });
+  assert.equal(result.status, 'completed');
+  assert.equal(received.project[0].summary, 'Use existing helpers');
+  assert.equal(memoryStore.retrieve({ scopes: ['historical'], query: 'completed' }).length, 1);
+});
+
 test('permission failures are deterministic and no agent is executed', async () => {
+  const memoryStore = new MemoryStore({ root: fs.mkdtempSync(path.join(os.tmpdir(), 'orchestrator-permission-')) });
   const orchestrator = new AgentOrchestrator({ agents: agents.map((agent) => (
     agent['contract-id'] === 'test.code'
       ? { ...agent, configuration: { humanApprovalRequired: true } }
       : agent
-  )) });
+  )), memoryStore });
   const plan = orchestrator.plan('implement', {
     subtasks: [{ id: 'code', request: 'implement code', requiredCapabilities: ['code.implement'] }],
   });

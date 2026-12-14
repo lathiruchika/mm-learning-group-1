@@ -11,7 +11,7 @@ const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '.
 // Runs the CLI against a disposable copy of the framework so tests never touch real stories.
 function sandbox() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sdlc-'));
-  for (const p of ['.github/sdlc.config.json', 'scripts/sdlc/lib.mjs', 'scripts/sdlc/agent-contract.mjs', 'scripts/sdlc/planning.mjs', 'scripts/sdlc/scheduler.mjs', 'scripts/sdlc/execution.mjs', 'scripts/sdlc/orchestrator.mjs', 'scripts/sdlc/sdlc.mjs', 'package.json']) {
+  for (const p of ['.github/sdlc.config.json', 'scripts/sdlc/lib.mjs', 'scripts/sdlc/agent-contract.mjs', 'scripts/sdlc/planning.mjs', 'scripts/sdlc/scheduler.mjs', 'scripts/sdlc/execution.mjs', 'scripts/sdlc/memory.mjs', 'scripts/sdlc/orchestrator.mjs', 'scripts/sdlc/sdlc.mjs', 'package.json']) {
     fs.mkdirSync(path.join(dir, path.dirname(p)), { recursive: true });
     fs.copyFileSync(path.join(repo, p), path.join(dir, p));
   }
@@ -107,6 +107,21 @@ test('set draft restores a missing status line for a story document', () => {
 
   assert.equal(sb.cli('set', id, 'pr', 'draft').status, 0);
   assert.equal((sb.read(`docs/${id}/pr-description.md`).match(/^- \*\*Status:/gm) || []).length, 1);
+});
+
+test('persists, retrieves, scopes, and expires memory through the CLI', () => {
+  const sb = sandbox();
+  assert.equal(sb.cli('memory', 'put', 'project', '--key', 'convention', '--value', 'Use existing helpers', '--namespace', 'repo-a').status, 0);
+  assert.equal(sb.cli('memory', 'put', 'project', '--key', 'private', '--value', 'Repo B note', '--namespace', 'repo-b').status, 0);
+  const getA = sb.cli('memory', 'get', 'project', '--namespace', 'repo-a', '--json');
+  assert.equal(getA.status, 0);
+  assert.equal(JSON.parse(getA.stdout)[0].summary, 'Use existing helpers');
+  const retrieve = sb.cli('memory', 'retrieve', 'existing', '--json');
+  assert.equal(retrieve.status, 0);
+  assert.equal(JSON.parse(retrieve.stdout)[0].summary, 'Use existing helpers');
+  const context = sb.cli('memory', 'context', '--project', 'repo-a', '--json');
+  assert.equal(context.status, 0);
+  assert.equal(JSON.parse(context.stdout).project[0].summary, 'Use existing helpers');
 });
 
 test('lists centralized integrations and records source evidence', () => {
