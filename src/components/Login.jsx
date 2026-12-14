@@ -30,22 +30,22 @@ const Login = () => {
     }
 
     return (
-        <div className="container py-5 my-lg-1">
+        <div className="container my-4 py-4">
             <div className="row justify-content-center">
-                <div className="col-md-6">
+                <div className="col-sm-10 col-md-8 col-lg-6">
                     <div className="Login">
-                        <h1>Login</h1>
-                        {showErrorMessage && <div className="alert alert-danger">Authentication Failed</div>}
-                        <div className="form-group">
-                            <label>User Name:</label>
-                            <input type="text" className="form-control" name="username" value={username} onChange={onChangeUserHandler} />
+                        <h1 className="mb-4">Login</h1>
+                        {showErrorMessage && <div role="alert" className="alert alert-danger">Authentication Failed</div>}
+                        <div className="form-group mb-3">
+                            <label className="mb-1" htmlFor="login-username">User Name:</label>
+                            <input type="text" id="login-username" className="form-control" name="username" value={username} onChange={onChangeUserHandler} />
                         </div>
-                        <div className="form-group">
-                            <label>Password:</label>
-                            <input type="password" className="form-control" name="password" value={password} onChange={onChangePasswordHandler} />
+                        <div className="form-group mb-3">
+                            <label className="mb-1" htmlFor="login-password">Password:</label>
+                            <input type="password" id="login-password" className="form-control" name="password" value={password} onChange={onChangePasswordHandler} />
                         </div>
-                        <div className="form-group">
-                            <button type="button" className="btn btn-primary my-4" onClick={handleSubmit}>Login</button>
+                        <div className="form-group mt-3">
+                            <button type="button" className="btn btn-primary" onClick={handleSubmit}>Login</button>
                         </div>
                     </div>
                 </div>

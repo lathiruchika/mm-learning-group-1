@@ -20,6 +20,8 @@ All notable changes to this project are documented here. The format follows
 - CI quality gates, CODEOWNERS, and a pull request template.
 
 ### Changed
+- EPMCDMETST-79002: polished UI presentation and navigation consistency across
+  Header, Footer, Welcome, Logout, Login, Todo list, and Update Todo views.
 - Story documents moved to `docs/<STORY-ID>/`; the Jira MCP server
   configuration is committed and pinned to `mcp-atlassian==0.24.10`.
 - EPMCDMETST-70633: improved Todo create/edit form validation with accessible

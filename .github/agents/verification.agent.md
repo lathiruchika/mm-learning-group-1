@@ -6,7 +6,7 @@ argument-hint: "Story ID, e.g. 'Verify EPMCDMETST-70633'"
 hooks:
   preToolUse:
     - type: command
-      command: node scripts/sdlc/hooks/guard.mjs --allow "docs/*/verification.md"
+      command: node scripts/sdlc/hooks/guard.mjs --allow "docs/*/verification.md" --allow "docs/*/verification-report.html"
 handoffs:
   - label: "Next: Create PR"
     agent: "Github PR Creation Agent"
@@ -23,7 +23,9 @@ its approved documents using the configured checks and Playwright, assess the
 documentation, and report evidence and blockers accurately.
 
 Follow `.github/instructions/sdlc-workflow.instructions.md`. You are Step 7
-(`verification`); your only writable file is `docs/<STORY-ID>/verification.md`.
+(`verification`); your only writable files are
+`docs/<STORY-ID>/verification.md` and
+`docs/<STORY-ID>/verification-report.html`.
 
 ## Constraints
 - DO NOT modify production code, tests, or other documents. Propose test
@@ -34,6 +36,8 @@ Follow `.github/instructions/sdlc-workflow.instructions.md`. You are Step 7
   stay blocked until the external services named in the plan are confirmed
   reachable.
 - DO NOT infer pass criteria; mark unknowns `**Not Found**`. Never commit.
+- DO NOT finish a verification run without creating the standalone
+  `docs/<STORY-ID>/verification-report.html` report.
 
 ## Approach
 
@@ -62,6 +66,13 @@ Follow `.github/instructions/sdlc-workflow.instructions.md`. You are Step 7
 - Lead with failures and blockers by severity, each with criterion, evidence,
   impact, and next action. List exact commands and outcomes; list checks not run.
 - Save `verification.md` following its template; `set ... verification draft`.
+  At the end of every verification run, also create
+  `docs/<STORY-ID>/verification-report.html` as a standalone HTML report.
+  The report must include: story ID; exact commands executed; pass/fail/
+  blocked/skipped counts; timestamps; whether Playwright API routes were
+  mocked; real-backend status; and links or relative paths to
+  `verification.md` and the test evidence (for example Playwright output,
+  screenshots, or logs).
   Overall status: Verified, Partially verified, or Blocked — never "Verified"
   while required criteria or real-backend checks remain open.
 - If checks failed: `set <STORY-ID> verification failed --note "<summary>"` and

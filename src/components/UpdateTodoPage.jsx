@@ -88,17 +88,19 @@ const UpdateTodoPage = () => {
 
 
   return (
-    <div className="container  my-4 py-4">
-      <h1 className="text text-center">
-        Enter your Todo Details:
+    <div className="container my-4 py-4">
+      <div className="row justify-content-center">
+        <div className="col-sm-10 col-md-8 col-lg-6">
+      <h1 className="text-center mb-4">
+        Enter your Todo Details
       </h1>
-      <div className="d-flex justify-content-center m-5">
+      <div className="d-flex justify-content-center">
         {!isCreate && editLoadState === "loading" && (
           <div role="status">Loading todo...</div>
         )}
         {!isCreate && editLoadState === "error" && (
           <div>
-            <div role="alert">Unable to load todo. Please try again.</div>
+            <div role="alert" className="alert alert-danger">Unable to load todo. Please try again.</div>
             <button type="button" className="btn btn-secondary" onClick={retrieveOneTodoForUpdate}>
               Retry
             </button>
@@ -116,10 +118,10 @@ const UpdateTodoPage = () => {
           {
             (formik) => (
 
-              <Form>
-                {saveError && <div role="alert">{saveError}</div>}
-                <fieldset className="form-group">
-                  <label htmlFor="description">Description</label>
+              <Form className="w-100">
+                {saveError && <div role="alert" className="alert alert-danger">{saveError}</div>}
+                <fieldset className="form-group mb-3">
+                  <label className="mb-1" htmlFor="description">Description</label>
                   <Field
                     type="text"
                     id="description"
@@ -136,8 +138,8 @@ const UpdateTodoPage = () => {
                     className="invalid-feedback d-block"
                   />
                 </fieldset>
-                <fieldset className="form-group">
-                  <label htmlFor="targetDate">TargetDate</label>
+                <fieldset className="form-group mb-3">
+                  <label className="mb-1" htmlFor="targetDate">TargetDate</label>
                   <Field
                     type="date"
                     id="targetDate"
@@ -154,12 +156,14 @@ const UpdateTodoPage = () => {
                     className="invalid-feedback d-block"
                   />
                 </fieldset>
-                <button className="btn btn-success m-5 py-2 px-4" type="submit">Save</button>
+                <button className="btn btn-success mt-2 px-4" type="submit">Save</button>
               </Form>
             )
           }
         </Formik>
         )}
+      </div>
+        </div>
       </div>
     </div>
   )

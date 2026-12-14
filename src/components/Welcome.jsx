@@ -6,13 +6,14 @@ const Welcome = () => {
 
 
   return (
-    <div className="container py-5 my-4">
+    <div className="container my-4 py-4">
       <div className="row justify-content-center">
-        <div className="col-md-6">
+        <div className="col-sm-10 col-md-8 col-lg-6">
           <div className="text-center">
-            <h1 className="py-2">Welcome, let&#39;s get started</h1>
-            <h2 className="py-2">Hi, {username}</h2>
-            <h3 className="py-2">Check your todo <Link to="/list-todos">here</Link></h3>
+            <h1 className="mb-3">Welcome</h1>
+            <h2 className="mb-3">Hi, {username}</h2>
+            <p className="mb-3">Ready to manage your todos?</p>
+            <Link className="btn btn-primary" to="/list-todos">View Todos</Link>
           </div>
         </div>
       </div>
