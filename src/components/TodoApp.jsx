@@ -57,9 +57,7 @@ const TodoApp = () => {
              
 
               <Route path='/logout' element={
-                <AuthenticatedRoute>
-                  <LogOut />
-                </AuthenticatedRoute>
+                <LogOut />
               }></Route>
 
               <Route path='*' element={<Error404 />}></Route>

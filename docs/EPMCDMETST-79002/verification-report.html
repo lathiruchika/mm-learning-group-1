@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Verification Report — EPMCDMETST-79002</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 980px; margin: 2rem auto; padding: 0 1rem; color: #222; }
+    h1, h2 { color: #17365d; }
+    table { border-collapse: collapse; width: 100%; margin: 0.75rem 0 1.5rem; }
+    th, td { border: 1px solid #bbb; padding: 0.55rem; text-align: left; vertical-align: top; }
+    th { background: #e8eef7; }
+    .pass { color: #137333; font-weight: bold; }
+    .blocked { color: #b06000; font-weight: bold; }
+    .fail { color: #b3261e; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h1>Verification Report — Epic: UI polish &amp; navigation consistency</h1>
+  <p><strong>Story ID:</strong> EPMCDMETST-79002</p>
+  <p><strong>Jira:</strong> <a href="https://jiraeu.epam.com/browse/EPMCDMETST-79002">EPMCDMETST-79002</a></p>
+  <p><strong>Report timestamp:</strong> 2026-12-14T14:10:04.3641526+05:30</p>
+  <p><strong>Overall status:</strong> Partially verified</p>
+
+  <h2>Counts</h2>
+  <table>
+    <thead><tr><th>Category</th><th>Count</th><th>Scope</th></tr></thead>
+    <tbody>
+      <tr><td class="pass">Passed</td><td>43</td><td>37 Vitest tests + 6 Playwright tests</td></tr>
+      <tr><td class="fail">Failed</td><td>0</td><td>No configured automated test failures</td></tr>
+      <tr><td class="blocked">Blocked</td><td>1</td><td>Real Spring Boot backend integration</td></tr>
+      <tr><td>Skipped</td><td>0</td><td>No configured test skip</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Exact Commands and Outcomes</h2>
+  <table>
+    <thead><tr><th>Command</th><th>Result</th><th>Timestamp</th></tr></thead>
+    <tbody>
+      <tr><td><code>npm run lint</code></td><td class="pass">Pass — exit 0</td><td>2026-12-14T14:09:45+05:30 (run window)</td></tr>
+      <tr><td><code>npm test</code></td><td class="pass">Pass — 37/37, exit 0</td><td>2026-12-14T14:09:45+05:30</td></tr>
+      <tr><td><code>npm run build</code></td><td class="pass">Pass — exit 0</td><td>2026-12-14T14:09:45+05:30 (run window)</td></tr>
+      <tr><td><code>npm run test:e2e</code></td><td class="pass">Pass — 6/6, exit 0</td><td>2026-12-14T14:09:45+05:30 (run window)</td></tr>
+      <tr><td><code>npm run -s sdlc -- validate</code></td><td>Pass with warnings — 0 errors, 4 warnings</td><td>2026-12-14T14:09:45+05:30 (run window)</td></tr>
+      <tr><td><code>npm run -s sdlc -- drift EPMCDMETST-79002</code></td><td>2 drift items found — exit 0</td><td>2026-12-14T14:09:45+05:30 (run window)</td></tr>
+      <tr><td>Probe <code>http://localhost:8080/todos</code></td><td class="blocked">Blocked — connection not reachable</td><td>2026-12-14T14:10:04.3641526+05:30</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Playwright API Routing</h2>
+  <p><strong>Mocked:</strong> Yes. <code>e2e/todo-validation.spec.js:5</code> explicitly says browser evidence is mocked and no real Todo API is exercised. <code>e2e/todo-validation.spec.js:20</code> configures <code>page.route</code> interception. These 6 passing tests are mocked frontend/API-flow evidence only.</p>
+
+  <h2>Real-Backend Status</h2>
+  <p class="blocked"><strong>Blocked / not confirmed.</strong> The real backend could not be reached at <code>http://localhost:8080/todos</code>. No real Spring Boot integration is claimed.</p>
+
+  <h2>Blocking Issues and Gaps</h2>
+  <ul>
+    <li>Real Todo API integration remains blocked.</li>
+    <li>Step 6 review references nonexistent <code>src/components/ListTodos.jsx:43-51</code> lines; drift found 2 corresponding references.</li>
+    <li>Delete-failure behavior remains open.</li>
+    <li>Keyboard/focus assertions and executed screenshots remain <strong>Not Found</strong>.</li>
+  </ul>
+
+  <h2>Verification Document and Evidence</h2>
+  <ul>
+    <li><a href="verification.md">verification.md</a></li>
+    <li><a href="../../test-results/.last-run.json">Test evidence: test-results/.last-run.json</a></li>
+    <li><a href="../../e2e/todo-validation.spec.js">Playwright specification: e2e/todo-validation.spec.js</a></li>
+  </ul>
+</body>
+</html>

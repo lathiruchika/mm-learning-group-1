@@ -14,18 +14,25 @@ const ListTodos = () => {
 
     const [todos, setTodos] = useState([]);
     const [message, setMessage] = useState(null);
+    const [loadState, setLoadState] = useState("loading");
     const authContext = useAuth();
     const username = authContext.username;
     const navigate = useNavigate();
 
 
     const refreshTodos = useCallback(() => {
+        setLoadState("loading");
         retrieveTodosForAllUsers(username)
             .then((response) => {
                 console.log(response)
-                setTodos(response.data)
+                if (Array.isArray(response?.data)) {
+                    setTodos(response.data)
+                    setLoadState("success")
+                } else {
+                    setLoadState("error")
+                }
             })
-            .catch((error) => console.log(error))
+            .catch(() => setLoadState("error"))
     }, [username])
 
 
@@ -57,38 +64,60 @@ const ListTodos = () => {
     return (
         <div className="container my-4 py-4">
             <div className="row justify-content-center">
-                <div className="col-md-8">
-                    <h2 className="text-center my-2 py-2">List of Todos</h2>
+                <div className="col-12 col-lg-10">
+                    <h1 className="text-center mb-4">List of Todos</h1>
                     {
-                        message && <div className="alert alert-warning">{message}</div>
+                        message && <div role="status" className="alert alert-warning">{message}</div>
                     }
-                    <table className="table">
-                        <thead>
-                            <tr>
-                                <th>Description</th>
-                                <th>Is Done?</th>
-                                <th>Target Date</th>
-                                <th>Delete</th>
-                                <th>Update</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {todos.map(todo => (
-                                <tr key={todo.id}>
-                                    <td>{todo.description}</td>
-                                    <td>{todo.done.toString()}</td>
-                                    {/* <td>{todo.targetDate.toDateString()}</td> */}
-                                    <td>{todo.targetDate.toString()}</td>
-                                    <td><button className="btn btn-warning" onClick={() => deleteTodo(todo.id)}>Delete</button></td>
-                                    <td><button className="btn btn-success" onClick={() => updateTodo(todo.id)}>Update</button></td>
-                                </tr>
-                            ))}
-                        </tbody>
-                    </table>
+                    {loadState === "loading" && (
+                        <div role="status" className="text-center py-4">Loading todos...</div>
+                    )}
+                    {loadState === "error" && (
+                        <div className="text-center">
+                            <div role="alert" className="alert alert-danger">
+                                Unable to retrieve todos. Please try again.
+                            </div>
+                            <button type="button" className="btn btn-secondary" onClick={refreshTodos}>
+                                Retry
+                            </button>
+                        </div>
+                    )}
+                    {loadState === "success" && todos.length === 0 && (
+                        <div className="alert alert-info text-center" role="status">
+                            No todos found.
+                        </div>
+                    )}
+                    {loadState === "success" && todos.length > 0 && (
+                        <div className="table-responsive">
+                            <table className="table align-middle">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Description</th>
+                                        <th scope="col">Is Done?</th>
+                                        <th scope="col">Target Date</th>
+                                        <th scope="col">Delete</th>
+                                        <th scope="col">Update</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {todos.map(todo => (
+                                        <tr key={todo.id}>
+                                            <td>{todo.description}</td>
+                                            <td>{todo.done.toString()}</td>
+                                            {/* <td>{todo.targetDate.toDateString()}</td> */}
+                                            <td>{todo.targetDate.toString()}</td>
+                                            <td><button type="button" className="btn btn-warning" onClick={() => deleteTodo(todo.id)}>Delete</button></td>
+                                            <td><button type="button" className="btn btn-success" onClick={() => updateTodo(todo.id)}>Update</button></td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                    )}
                 </div>
             </div>
-            <div className="contianer d-flex justify-content-center">
-            <div className="btn btn-success m-4 py-2" onClick={addTodo}>Add New Todo </div>
+            <div className="d-flex justify-content-center mt-3">
+                <button type="button" className="btn btn-success" onClick={addTodo}>Add New Todo</button>
             </div>
         </div>
     );
