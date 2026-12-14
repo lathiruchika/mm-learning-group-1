@@ -11,7 +11,7 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "sdlc": "node scripts/sdlc/sdlc.mjs",
-    "test:sdlc": "node --test scripts/sdlc/test/guard.test.mjs scripts/sdlc/test/sdlc.test.mjs scripts/sdlc/test/agent-contract.test.mjs scripts/sdlc/test/orchestrator.test.mjs scripts/sdlc/test/memory.test.mjs"
+    "test:sdlc": "node --test scripts/sdlc/test/guard.test.mjs scripts/sdlc/test/sdlc.test.mjs scripts/sdlc/test/agent-contract.test.mjs scripts/sdlc/test/orchestrator.test.mjs scripts/sdlc/test/memory.test.mjs scripts/sdlc/test/communication.test.mjs"
   },
   "dependencies": {
     "axios": "^1.22.0",

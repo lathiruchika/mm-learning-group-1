@@ -11,7 +11,7 @@ const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '.
 // Runs the CLI against a disposable copy of the framework so tests never touch real stories.
 function sandbox() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sdlc-'));
-  for (const p of ['.github/sdlc.config.json', 'scripts/sdlc/lib.mjs', 'scripts/sdlc/agent-contract.mjs', 'scripts/sdlc/planning.mjs', 'scripts/sdlc/scheduler.mjs', 'scripts/sdlc/execution.mjs', 'scripts/sdlc/memory.mjs', 'scripts/sdlc/orchestrator.mjs', 'scripts/sdlc/sdlc.mjs', 'package.json']) {
+  for (const p of ['.github/sdlc.config.json', 'scripts/sdlc/lib.mjs', 'scripts/sdlc/agent-contract.mjs', 'scripts/sdlc/planning.mjs', 'scripts/sdlc/scheduler.mjs', 'scripts/sdlc/execution.mjs', 'scripts/sdlc/memory.mjs', 'scripts/sdlc/communication.mjs', 'scripts/sdlc/orchestrator.mjs', 'scripts/sdlc/sdlc.mjs', 'package.json']) {
     fs.mkdirSync(path.join(dir, path.dirname(p)), { recursive: true });
     fs.copyFileSync(path.join(repo, p), path.join(dir, p));
   }

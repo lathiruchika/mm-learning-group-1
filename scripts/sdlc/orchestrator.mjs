@@ -3,6 +3,14 @@ import { createExecutionPlan, inferRequiredCapabilities, understandRequest } fro
 import { scheduleTasks, selectAgents } from './scheduler.mjs';
 import { executeSchedule, validateAgentOutput, consolidateResults } from './execution.mjs';
 import { MemoryStore } from './memory.mjs';
+import { AgentCommunicationLayer } from './communication.mjs';
+import {
+  createAgentMessage,
+  createStructuredResponse,
+  createErrorResponse,
+  validateAgentMessage,
+  EXECUTION_STATUSES,
+} from './communication.mjs';
 
 export function discoverAgents(entries) {
   if (entries) return entries.map((entry) => {
@@ -37,6 +45,10 @@ export class AgentOrchestrator {
   constructor(options = {}) {
     this.registry = [...(options.agents || discoverAgents())];
     this.memory = options.memoryStore || new MemoryStore({ root: options.memoryRoot });
+    this.communication = options.communication || new AgentCommunicationLayer({
+      config: options.config,
+      mcp: options.mcp,
+    });
   }
 
   discover() { return discoverAgents(); }
@@ -51,6 +63,7 @@ export class AgentOrchestrator {
       ...options,
       agents: this.registry,
       memoryStore: options.memoryStore || this.memory,
+      communication: options.communication || this.communication,
     });
   }
   async orchestrate(request, options = {}) {
@@ -73,4 +86,10 @@ export {
   executeSchedule,
   validateAgentOutput,
   consolidateResults,
+  AgentCommunicationLayer,
+  createAgentMessage,
+  createStructuredResponse,
+  createErrorResponse,
+  validateAgentMessage,
+  EXECUTION_STATUSES,
 };

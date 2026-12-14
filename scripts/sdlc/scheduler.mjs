@@ -45,6 +45,7 @@ export function scheduleTasks(plan, registry, options = {}) {
     const wave = ready.map((task) => ({
       ...task,
       agents: (assigned.get(task.id) || []).map((agent) => ({
+        ...agent,
         id: agent['contract-id'] || agent.id,
         name: agent.name,
         humanApprovalRequired: agent.configuration?.humanApprovalRequired !== false,

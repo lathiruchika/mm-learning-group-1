@@ -20,6 +20,7 @@ function validateValue(value, schema, label, errors) {
 }
 
 import { summarizeValue } from './memory.mjs';
+import { createAgentMessage, createStructuredResponse, validateAgentMessage } from './communication.mjs';
 
 export function validateAgentOutput(response, agent) {
   const errors = [];
@@ -81,6 +82,7 @@ async function executeTask(task, agent, executor, options) {
     return { taskId: task.id, agentId: agent.id, status: 'failed', error: 'no executor adapter configured' };
   }
   const memoryStore = options.memoryStore || null;
+  const communication = options.communication || null;
   const context = memoryStore?.buildContext({
     projectId: task.metadata?.projectId,
     userId: task.metadata?.userId,
@@ -89,11 +91,28 @@ async function executeTask(task, agent, executor, options) {
     taskId: task.id,
     agentId: agent.id,
   }) || null;
+  const workflowId = task.metadata?.workflowId || task.metadata?.storyId || 'default';
+  const requestMessage = createAgentMessage({
+    type: 'request',
+    workflowId,
+    taskId: task.id,
+    from: 'sdlc.orchestrator',
+    to: agent.id,
+    capability: agent.capabilities?.[0] || null,
+    status: 'running',
+    context: context || {},
+    payload: { task, agent },
+  });
+  const messageValidation = validateAgentMessage(requestMessage);
+  if (!messageValidation.valid) {
+    return { taskId: task.id, agentId: agent.id, status: 'failed', error: `invalid communication envelope: ${messageValidation.errors.join('; ')}` };
+  }
   const retries = Number.isInteger(options.retries) ? options.retries : 0;
   let lastError = null;
   for (let attempt = 0; attempt <= retries; attempt += 1) {
     try {
-      const response = await executor({ task, agent, attempt, context });
+      const runningMessage = { ...requestMessage, status: 'running', messageId: requestMessage.messageId };
+      const response = await executor({ task, agent, attempt, context, message: runningMessage, communication });
       const agentContract = options.agents?.find((item) => (item['contract-id'] || item.id) === agent.id);
       const validation = validateAgentOutput(response, agentContract);
       if (!validation.valid) {
@@ -111,7 +130,11 @@ async function executeTask(task, agent, executor, options) {
           content: { status: 'completed', attempt },
         });
       }
-      return { taskId: task.id, agentId: agent.id, status: 'completed', response };
+      const structured = createStructuredResponse(runningMessage, {
+        status: 'completed',
+        payload: response && typeof response === 'object' ? response : { result: response },
+      });
+      return { taskId: task.id, agentId: agent.id, status: 'completed', response, message: structured };
     } catch (error) {
       lastError = error instanceof Error ? error.message : String(error);
     }

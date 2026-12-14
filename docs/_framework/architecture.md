@@ -180,6 +180,17 @@ as conversation-history dumps. Shared knowledge documents under
 `docs/_knowledge/` are read as a knowledge source and remain subject to
 repository governance.
 
+### Agent communication and tool authorization
+
+`scripts/sdlc/communication.mjs` provides the framework-independent
+communication boundary. Agent requests and responses use a versioned envelope
+containing workflow ID, task ID, correlation ID, source and target agents,
+capability, execution status, context, payload, and structured errors.
+`AgentCommunicationLayer` also discovers tools from the central integration
+registry and MCP registration, and blocks direct tool use that is not allowed
+by the target agent contract, workflow step, MCP registration, or human
+approval policy.
+
 ### Hooks
 
 Session context injects the current story status. Pre-tool guards block
