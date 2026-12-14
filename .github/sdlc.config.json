@@ -24,7 +24,7 @@
   "integrations": {
     "jira": {
       "provider": "atlassian",
-      "mcpServer": "atlassian",
+      "mcpServer": "jira",
       "purpose": "Read Jira issue summary, description, comments, fields, and acceptance criteria.",
       "auth": "jira-pat",
       "readOnly": true,
