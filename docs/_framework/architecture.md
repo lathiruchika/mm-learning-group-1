@@ -127,6 +127,26 @@ and result consolidation modules:
 The orchestrator reads status and the next step, explains stale/blocked state,
 and offers a handoff. It cannot edit files or change state.
 
+### Central observability
+
+`scripts/sdlc/observability.mjs` provides a dependency-free monitoring layer
+for workflow and agent execution. The orchestrator creates one trace per
+schedule and a child span per agent task. Spans and structured logs are written
+as JSON Lines under `.sdlc/observability/`; no credentials or raw secrets are
+required or persisted by this layer.
+
+Execution records aggregate workflow, task, agent, failure, duration, retry,
+token, model, tool-call, cost, and evaluation fields. Executors may return
+optional telemetry in `observability`, `telemetry`, or `metrics`, including
+`usage`, `model`, `toolCalls`, `costUsd`, `outputQuality`, and an
+`evaluation` object for accuracy, reliability, and task completion.
+
+`npm run -s sdlc -- observability report [--json] [--workflow id] [--version version]`
+creates text or JSON reports for completion, reliability, duration, consumption,
+cost, quality, workflows, models, and framework-version comparisons.
+`observability traces` and `observability logs` expose the raw distributed
+trace and structured-log records.
+
 ### Step agents
 
 Each agent owns one document and a narrow write scope enforced by frontmatter

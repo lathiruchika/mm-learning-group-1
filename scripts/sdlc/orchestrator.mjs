@@ -4,6 +4,7 @@ import { scheduleTasks, selectAgents } from './scheduler.mjs';
 import { executeSchedule, validateAgentOutput, consolidateResults } from './execution.mjs';
 import { MemoryStore } from './memory.mjs';
 import { AgentCommunicationLayer } from './communication.mjs';
+import { ObservabilityStore } from './observability.mjs';
 import {
   createAgentMessage,
   createStructuredResponse,
@@ -49,6 +50,9 @@ export class AgentOrchestrator {
       config: options.config,
       mcp: options.mcp,
     });
+    this.observability = options.observability || new ObservabilityStore({
+      root: options.observabilityRoot,
+    });
     this.reliability = options.reliability
       || options.config?.orchestratorReliability
       || this.communication.config?.orchestratorReliability
@@ -76,6 +80,7 @@ export class AgentOrchestrator {
       agents: this.registry,
       memoryStore: options.memoryStore || this.memory,
       communication: options.communication || this.communication,
+      observability: options.observability || this.observability,
     });
   }
   cancel() {

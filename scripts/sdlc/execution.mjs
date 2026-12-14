@@ -21,6 +21,35 @@ function validateValue(value, schema, label, errors) {
 
 import { summarizeValue } from './memory.mjs';
 import { createAgentMessage, createStructuredResponse, validateAgentMessage } from './communication.mjs';
+import fs from 'node:fs';
+import path from 'node:path';
+
+function frameworkVersion() {
+  try {
+    const pkg = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'package.json'), 'utf8'));
+    return pkg.version || '0.0.0';
+  } catch {
+    return '0.0.0';
+  }
+}
+
+function telemetryFor(response) {
+  if (!response || typeof response !== 'object') return {};
+  const telemetry = response.observability || response.telemetry || response.metrics || {};
+  const usage = telemetry.usage || response.usage || {};
+  const evaluation = telemetry.evaluation || response.evaluation || {};
+  return {
+    inputTokens: Number(usage.inputTokens ?? usage.promptTokens ?? 0),
+    outputTokens: Number(usage.outputTokens ?? usage.completionTokens ?? 0),
+    model: telemetry.model || response.model || null,
+    toolCalls: Number(telemetry.toolCalls ?? response.toolCalls ?? 0),
+    costUsd: Number(telemetry.costUsd ?? response.costUsd ?? telemetry.cost ?? 0),
+    outputQuality: telemetry.outputQuality ?? telemetry.quality ?? response.outputQuality ?? response.quality,
+    accuracy: evaluation.accuracy ?? telemetry.accuracy,
+    reliability: evaluation.reliability ?? telemetry.reliability,
+    taskCompletion: evaluation.taskCompletion ?? telemetry.taskCompletion,
+  };
+}
 
 const PERMANENT_ERROR_CODES = new Set([
   'PERMANENT',
@@ -98,6 +127,17 @@ export function consolidateResults(results) {
 async function executeTask(task, agent, executor, options) {
   const memoryStore = options.memoryStore || null;
   const workflowId = task.metadata?.workflowId || task.metadata?.storyId || 'default';
+  const observability = options.observability || null;
+  const traceId = options.traceId || observability?.traceId() || null;
+  const span = observability?.startSpan({
+    traceId,
+    kind: 'agent',
+    name: `agent:${agent.id}`,
+    workflowId,
+    taskId: task.id,
+    agentId: agent.id,
+    frameworkVersion: frameworkVersion(),
+  });
   const checkpoint = memoryStore
     ? memoryStore.getCheckpoint({ workflowId, taskId: task.id, agentId: agent.id })
     : null;
@@ -106,6 +146,7 @@ async function executeTask(task, agent, executor, options) {
     && (options.resume === true
       || (idempotencyKey && checkpoint.content.idempotencyKey === idempotencyKey));
   if (reuseCheckpoint) {
+    observability?.endSpan(span, { status: 'completed', retries: 0, taskCompletion: 1, attributes: { resumed: true } });
     return {
       taskId: task.id,
       agentId: agent.id,
@@ -115,6 +156,7 @@ async function executeTask(task, agent, executor, options) {
     };
   }
   if (options.signal?.aborted) {
+    observability?.endSpan(span, { status: 'cancelled', retries: 0 });
     return { taskId: task.id, agentId: agent.id, status: 'cancelled', error: 'workflow cancelled' };
   }
   const approvedIds = new Set(options.approvedAgentIds || []);
@@ -130,6 +172,8 @@ async function executeTask(task, agent, executor, options) {
         content: { status: 'blocked', error: 'human approval required' },
       });
     }
+    observability?.log({ level: 'warn', event: 'agent.blocked', traceId, spanId: span?.spanId, workflowId, taskId: task.id, agentId: agent.id, frameworkVersion: frameworkVersion(), message: 'Agent execution blocked: human approval required' });
+    observability?.endSpan(span, { status: 'blocked', retries: 0, taskCompletion: 0 });
     return {
       taskId: task.id,
       agentId: agent.id,
@@ -149,6 +193,8 @@ async function executeTask(task, agent, executor, options) {
         content: { status: 'failed', error: 'no executor adapter configured' },
       });
     }
+    observability?.log({ level: 'error', event: 'agent.failed', traceId, spanId: span?.spanId, workflowId, taskId: task.id, agentId: agent.id, frameworkVersion: frameworkVersion(), message: 'No executor adapter configured' });
+    observability?.endSpan(span, { status: 'failed', retries: 0, taskCompletion: 0 });
     return { taskId: task.id, agentId: agent.id, status: 'failed', error: 'no executor adapter configured' };
   }
   const communication = options.communication || null;
@@ -183,6 +229,7 @@ async function executeTask(task, agent, executor, options) {
   const timeoutMs = Number.isInteger(options.timeoutMs) && options.timeoutMs > 0 ? options.timeoutMs : 30000;
   let lastError = null;
   let lastClassification = 'permanent';
+  let lastAttempt = -1;
   if (typeof options.healthCheck === 'function') {
     try {
       await withTimeout(Promise.resolve(options.healthCheck({ task, agent })), timeoutMs, options.signal);
@@ -199,10 +246,13 @@ async function executeTask(task, agent, executor, options) {
           content: { status: 'failed', error: lastError, kind: 'health_check' },
         });
       }
+      observability?.log({ level: 'error', event: 'agent.health.failed', traceId, spanId: span?.spanId, workflowId, taskId: task.id, agentId: agent.id, frameworkVersion: frameworkVersion(), message: lastError, attributes: { kind: 'health_check' } });
+      observability?.endSpan(span, { status: 'failed', retries: 0, taskCompletion: 0, attributes: { kind: 'health_check' } });
       return { taskId: task.id, agentId: agent.id, status: 'failed', error: lastError, kind: 'health_check' };
     }
   }
   for (let attempt = 0; attempt <= retries; attempt += 1) {
+    lastAttempt = attempt;
     if (options.signal?.aborted) {
       return { taskId: task.id, agentId: agent.id, status: 'cancelled', error: 'workflow cancelled' };
     }
@@ -225,6 +275,7 @@ async function executeTask(task, agent, executor, options) {
         timeoutMs,
         options.signal,
       );
+      const telemetry = telemetryFor(response);
       const agentContract = options.agents?.find((item) => (item['contract-id'] || item.id) === agent.id);
       const validation = validateAgentOutput(response, agentContract);
       if (!validation.valid) {
@@ -261,6 +312,21 @@ async function executeTask(task, agent, executor, options) {
       const structured = createStructuredResponse(runningMessage, {
         status: 'completed',
         payload: response && typeof response === 'object' ? response : { result: response },
+      });
+      observability?.log({ level: 'info', event: 'agent.completed', traceId, spanId: span?.spanId, workflowId, taskId: task.id, agentId: agent.id, frameworkVersion: frameworkVersion(), message: 'Agent execution completed', attributes: { attempt } });
+      observability?.endSpan(span, {
+        status: 'completed',
+        retries: attempt,
+        inputTokens: telemetry.inputTokens,
+        outputTokens: telemetry.outputTokens,
+        model: telemetry.model,
+        toolCalls: telemetry.toolCalls,
+        costUsd: telemetry.costUsd,
+        outputQuality: telemetry.outputQuality,
+        accuracy: telemetry.accuracy,
+        reliability: telemetry.reliability,
+        taskCompletion: telemetry.taskCompletion ?? 1,
+        attributes: { attempt },
       });
       return { taskId: task.id, agentId: agent.id, status: 'completed', response, message: structured };
     } catch (error) {
@@ -308,12 +374,29 @@ async function executeTask(task, agent, executor, options) {
       },
     });
   }
+  observability?.log({ level: 'error', event: 'agent.failed', traceId, spanId: span?.spanId, workflowId, taskId: task.id, agentId: agent.id, frameworkVersion: frameworkVersion(), message: lastError || 'unknown agent failure', attributes: { classification: lastClassification } });
+  observability?.endSpan(span, { status: 'failed', retries: Math.max(0, lastAttempt), taskCompletion: 0, attributes: { classification: lastClassification } });
   return { taskId: task.id, agentId: agent.id, status: 'failed', error: lastError || 'unknown agent failure' };
 }
 
 export async function executeSchedule(schedule, options = {}) {
   const results = [];
   const failedTaskIds = new Set();
+  const observability = options.observability || null;
+  const traceId = observability?.traceId() || null;
+  const firstTask = schedule?.waves?.flatMap((wave) => wave)[0] || null;
+  const workflowId = schedule?.metadata?.workflowId
+    || schedule?.workflowId
+    || firstTask?.metadata?.workflowId
+    || firstTask?.metadata?.storyId
+    || 'default';
+  const workflowSpan = observability?.startSpan({
+    traceId,
+    kind: 'workflow',
+    name: 'workflow.execution',
+    workflowId,
+    frameworkVersion: frameworkVersion(),
+  });
   for (const wave of schedule.waves) {
     if (options.signal?.aborted) {
       for (const task of wave) {
@@ -336,7 +419,7 @@ export async function executeSchedule(schedule, options = {}) {
         }
         const taskResults = [];
         for (const agent of task.agents) {
-          taskResults.push(await executeTask(task, agent, options.executor, options));
+          taskResults.push(await executeTask(task, agent, options.executor, { ...options, observability, traceId }));
         }
         if (!taskResults.length) taskResults.push({ taskId: task.id, status: 'failed', error: 'no eligible agent selected' });
         waveResults.push(...taskResults);
@@ -350,7 +433,7 @@ export async function executeSchedule(schedule, options = {}) {
           return [Promise.resolve({ taskId: task.id, status: 'blocked', error: `dependency "${blockedDependency}" failed` })];
         }
         return task.agents.length
-          ? task.agents.map((agent) => executeTask(task, agent, options.executor, options))
+          ? task.agents.map((agent) => executeTask(task, agent, options.executor, { ...options, observability, traceId }))
           : [Promise.resolve({ taskId: task.id, status: 'failed', error: 'no eligible agent selected' })];
       });
       waveResults.push(...await Promise.all(pending));
@@ -373,5 +456,21 @@ export async function executeSchedule(schedule, options = {}) {
       responses,
     };
   });
-  return consolidateResults(taskResults);
+  const consolidated = consolidateResults(taskResults);
+  observability?.log({
+    level: consolidated.status === 'completed' ? 'info' : 'error',
+    event: 'workflow.completed',
+    traceId,
+    spanId: workflowSpan?.spanId,
+    workflowId,
+    frameworkVersion: frameworkVersion(),
+    message: `Workflow ${consolidated.status}`,
+    attributes: { status: consolidated.status },
+  });
+  observability?.endSpan(workflowSpan, {
+    status: consolidated.status,
+    retries: 0,
+    taskCompletion: consolidated.status === 'completed' ? 1 : (consolidated.status === 'partial' ? 0.5 : 0),
+  });
+  return consolidated;
 }

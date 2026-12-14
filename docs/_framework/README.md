@@ -25,6 +25,7 @@ under `docs/EPMCDMETST-70633/` only for the completed example story.
 | Jira, Confluence, GitHub, Playwright routing | Implemented as configuration/policy | `.github/sdlc.config.json`, `.vscode/mcp.json`, integration instructions |
 | Automated documentation drift | Implemented | `npm run -s sdlc -- drift` |
 | Framework validation | Implemented | `npm run -s sdlc -- validate` |
+| Observability, tracing, evaluation, and reports | Implemented | `npm run -s sdlc -- observability report --json` |
 | Real Spring Boot backend | **Not Found / outside repository** | API is documented at `localhost:8080`; no backend source is present |
 | Human approval UI | Implemented by chat approval plus CLI | Agents do not approve themselves |
 

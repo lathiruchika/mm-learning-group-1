@@ -13,6 +13,7 @@ import {
   stepById, storyDir,
 } from './lib.mjs';
 import { MEMORY_SCOPES, MemoryStore } from './memory.mjs';
+import { ObservabilityStore } from './observability.mjs';
 
 const cfg = loadConfig();
 const [command, ...rest] = process.argv.slice(2);
@@ -318,6 +319,40 @@ const commands = {
     fail(`unknown memory action "${action}"`);
   },
 
+  observability() {
+    const action = positional[0] || 'report';
+    const store = new ObservabilityStore();
+    if (!['report', 'traces', 'logs'].includes(action)) fail(`unknown observability action "${action}"`);
+    if (action === 'traces') {
+      const spans = store.readJsonl('spans.jsonl');
+      console.log(flags.json ? JSON.stringify(spans, null, 2) : spans.map((span) => `${span.traceId} ${span.spanId} ${span.event} ${span.name || ''} ${span.status || ''}`).join('\n') || 'No traces.');
+      return;
+    }
+    if (action === 'logs') {
+      const logs = store.readJsonl('logs.jsonl');
+      console.log(flags.json ? JSON.stringify(logs, null, 2) : logs.map((log) => `${log.timestamp} ${log.level.toUpperCase()} ${log.traceId || '-'} ${log.event} ${log.message}`).join('\n') || 'No structured logs.');
+      return;
+    }
+    const report = store.report({
+      workflowId: flags.workflow && flags.workflow !== true ? flags.workflow : null,
+      frameworkVersion: flags.version && flags.version !== true ? flags.version : null,
+    });
+    console.log(flags.json ? JSON.stringify(report, null, 2) : [
+      `Observability report generated: ${report.generatedAt}`,
+      `Executions: ${report.totals.executions}`,
+      `Task completion: ${(report.totals.taskCompletionRate * 100).toFixed(1)}%`,
+      `Agent reliability: ${(report.totals.agentReliability * 100).toFixed(1)}%`,
+      `Average duration: ${report.totals.averageDurationMs.toFixed(1)} ms`,
+      `Tokens: ${report.totals.totalTokens} (input ${report.totals.inputTokens}, output ${report.totals.outputTokens})`,
+      `Tool calls: ${report.totals.toolCalls}`,
+      `Retries: ${report.totals.retries}`,
+      `Cost: $${report.totals.costUsd.toFixed(6)}`,
+      `Average output quality: ${report.totals.averageOutputQuality.toFixed(3)}`,
+      `Model usage: ${JSON.stringify(report.modelUsage)}`,
+      `Framework comparisons: ${JSON.stringify(report.byFrameworkVersion)}`,
+    ].join('\n'));
+  },
+
   agents() {
     const contracts = loadEmbeddedAgentContracts().map((entry) => entry.frontmatter).filter(Boolean);
     if (flags.json) {
@@ -540,6 +575,7 @@ const commands = {
   memory retrieve [query] [--scope s]    Search relevant memory; use --namespace and --limit to narrow
   memory context [--story id]            Build a summarized multi-level context bundle
   memory prune [scope]                    Remove expired memory entries
+  observability [report|traces|logs]      Show metrics, distributed traces, or structured logs
   record-source <ID> <integration>        Record an external source; use --url or --ref and optional --step/--title
   agents [--json]                         List standardized agent contracts
   agent-health [ID or name] [--json]      Report registered agent health metadata

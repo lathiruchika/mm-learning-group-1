@@ -3,7 +3,7 @@
 - **User Story:** EPMCDMETST-70633 / https://jiraeu.epam.com/browse/EPMCDMETST-70633
 - **Implementation Plan:** `docs/EPMCDMETST-70633/impl-plan.md` — Approved
 - **Date:** 2026-12-13
-- **Status:** Approved
+- **Status:** Draft
 
 ## Task Status
 | Task ID | Status | Files changed | Validation run | Result | Date |
@@ -18,6 +18,7 @@
 | IP-09 | Verified | `src/components/UpdateTodoPage.jsx`, `test/UpdateTodoPage.test.jsx` | `npm test`; `npm run lint`; `npm run build` | POST/PUT failures preserve the entered description and date, and resubmission issues the corresponding request with retained values. Unit suite passed 25/25; lint and build passed. | 2026-12-13 |
 | IP-10 | Verified with mocked tests | `test/UpdateTodoPage.test.jsx` | `npm test`; `npm run lint`; `npm run build`; `npm run test:e2e` | Focused mocked tests cover loading and failed/invalid edit loads, malformed or missing/null/non-string/invalid required values, safe operation-specific failures, GET retry, and save-value retention/resubmission. `npm test`: 25/25 passed; lint passed; build transformed 229 modules; mocked Playwright E2E: 3 passed in 4.1 seconds. No real backend was used. | 2026-12-13 |
 | CI remediation | Locally verified | `package.json`, `package-lock.json`, `.github/workflows/sdlc.yml`, `README.md` | `npm audit --audit-level=high`; `npm run lint`; `npm test`; `npm run build`; `npm run test:e2e`; `npm run test:sdlc` | Audit passes the CI high/critical threshold; 5 moderate findings remain. Lint passed; 25 unit tests passed; build succeeded; 3 mocked Playwright tests and 15 SDLC tests passed. Local checks used Node 24; CI Node 22 remains to be verified. | 2026-12-13 |
+| Phase 8 observability | Implemented locally | `scripts/sdlc/observability.mjs`, `scripts/sdlc/execution.mjs`, `scripts/sdlc/orchestrator.mjs`, `scripts/sdlc/sdlc.mjs`, `scripts/sdlc/test/observability.test.mjs` | `npm run test:sdlc`; `npm run lint`; `npm run build` | Central JSONL traces, structured logs, execution metrics, workflow/task/agent outcomes, duration, retry, token, model, tool-call, cost, and evaluation fields are implemented. The CLI reports JSON/text metrics and framework-version comparisons. | 2026-12-14 |
 | IP-05 | Blocked | **Not Found** | Real backend reachability check | Not executed because the Spring Boot API is outside this repository and its availability is **Not Found**. | 2026-12-13 |
 
 ## Deviations and Decisions
